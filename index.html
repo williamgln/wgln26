@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>William Galeone</title>
+<title>WGLN DEF - STREAM SHORT</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="William Galeone, Art Director based in Milan, Italy. Selected works and other cool stuff.">
 <script>try{document.documentElement.dataset.ui='glass'}catch(e){document.documentElement.dataset.ui='glass'}</script>
@@ -156,6 +156,25 @@ img{display:block; max-width:100%}
 .feat-s{margin:.6rem 0 0; font-size:clamp(1.05rem, 1.5vw, 1.35rem); font-weight:300; color:var(--ink-2); line-height:1.25; text-wrap:balance}
 .feat-k{margin:1.1rem 0 0; color:var(--ink-3)}
 .feat-go{margin-top:1.5rem}
+/* ---------- Hero featured (provisional version): the first title is a near full-screen video, Prime Video style. To go back to the card layout, delete this block. ---------- */
+html[data-ui] .stage{padding-top:0}
+html[data-ui] .feat-row{position:relative; margin-inline:calc(50% - 50vw); height:min(calc(100svh - 7.5rem), 60vw); min-height:30rem; margin-bottom:-2.5rem}
+html[data-ui] .feat-row .row-head{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); padding:0; margin:0}
+html[data-ui] .feat{position:absolute; inset:0; display:block; padding:0; gap:0}
+html[data-ui] .feat .card.feat-card{position:absolute; inset:0; width:100%; height:100%; flex:none; pointer-events:none}
+html[data-ui] .feat-card .thumb{position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; border-radius:0; box-shadow:none; transform:none;
+  -webkit-mask-image:linear-gradient(180deg, #000 0, #000 60%, transparent 100%); mask-image:linear-gradient(180deg, #000 0, #000 60%, transparent 100%)}
+html[data-ui] .feat-card .thumb::after{border-radius:0; box-shadow:none;
+  background:linear-gradient(90deg, rgba(3,6,20,.84) 0%, rgba(3,6,20,.52) 32%, transparent 62%), linear-gradient(180deg, rgba(3,6,20,.6) 0, transparent 24%)}
+html[data-ui] .feat-info{position:absolute; z-index:3; left:var(--bleed); bottom:clamp(4.5rem, 17%, 9.5rem); max-width:min(46rem, 55vw)}
+html[data-ui] .feat-info .feat-t{font-size:clamp(2.8rem, 6.4vw, 6.5rem); text-shadow:0 .2rem 2rem rgba(0,0,0,.45)}
+html[data-ui] .feat-info .feat-s{text-shadow:0 .1rem 1.2rem rgba(0,0,0,.5)}
+@media (max-width:760px){
+  html[data-ui] .feat-row{height:min(80svh, 150vw); min-height:26rem; margin-bottom:-1.5rem}
+  html[data-ui] .feat-info{right:var(--bleed); max-width:none; bottom:3.6rem}
+  html[data-ui] .feat-info .feat-t{font-size:clamp(2.4rem, 12vw, 3.6rem)}
+  html[data-ui] .feat-card .thumb img, html[data-ui] .feat-card .thumb video, html[data-ui] .feat-card .thumb .fv-fb{object-position:68% 50%}
+}
 
 /* ---------- Footer ---------- */
 .foot{position:relative; z-index:2; width:100%; max-width:120rem; margin-inline:auto; display:flex; justify-content:space-between; align-items:center; gap:1rem 2rem; flex-wrap:wrap;
