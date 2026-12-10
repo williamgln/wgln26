@@ -1,0 +1,1754 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>WGLN DEF - STREAM SHORT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="William Galeone, Art Director based in Milan, Italy. Selected works and other cool stuff.">
+<script>try{document.documentElement.dataset.ui='glass'}catch(e){document.documentElement.dataset.ui='glass'}</script>
+<script>try{if(!localStorage.getItem('wg-who'))document.documentElement.classList.add('who-on')}catch(e){document.documentElement.classList.add('who-on')}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=VT323&display=swap">
+<style>
+/* Layout concept: a streaming interface with no hero. A floating liquid-glass nav pill, two large horizontal reels
+   (Selected Works, other cool stuff), a backdrop that takes the colour of whichever title is in focus, and a glass
+   sheet that opens over the reels for each project. Single committed look: dark, cinematic. */
+@property --fl { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --fr { syntax: "<percentage>"; inherits: true; initial-value: 4%; }
+@property --cut { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+:root{
+  /* Colour */
+  --bg:#05070e;
+  --ink:#f4f7ff;
+  --ink-2:rgba(226,235,255,.74);
+  --ink-3:rgba(226,235,255,.48);
+  --line:rgba(255,255,255,.16);
+  --accent:#b4cdff;
+  --glass-fill:linear-gradient(140deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 44%, rgba(255,255,255,.13) 100%), rgba(14,26,72,.34);
+  --glass-shadow:0 1.6rem 4rem rgba(0,0,0,.42), 0 .25rem .8rem rgba(0,0,0,.22),
+                 inset 0 .06rem 0 rgba(255,255,255,.7), inset 0 -.06rem 0 rgba(255,255,255,.16),
+                 inset 0 0 0 .06rem rgba(255,255,255,.24), inset 0 0 2.4rem rgba(255,255,255,.06);
+  /* Type */
+  --f-sans:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --f-brand:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  /* Rhythm */
+  --bleed:1.4rem;
+  --card-w:clamp(250px, 26vw, 520px);
+  --gap:1.1rem;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:16px; -webkit-text-size-adjust:100%}
+html.locked{overflow:hidden}
+body{
+  margin:0; min-height:100vh; display:flex; flex-direction:column;
+  padding-block:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  background:var(--bg); color:var(--ink);
+  font:400 1rem/1.4 var(--f-sans); -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer; -webkit-tap-highlight-color:transparent}
+a{color:inherit}
+ul{list-style:none; margin:0; padding:0}
+img{display:block; max-width:100%}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:.5rem}
+.mono{font-family:var(--f-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase}
+
+/* ---------- Backdrop: follows the focused title ---------- */
+.bd{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:var(--bg)}
+.bd-layer{position:absolute; inset:-6%; background-size:cover; background-position:center; opacity:0;
+  filter:blur(22px) saturate(1.55) brightness(.95); transition:opacity 1.1s ease; will-change:opacity}
+.bd-layer.on{opacity:.62}
+.bd-shade{position:absolute; inset:0;
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgba(5,7,14,0) 30%, rgba(5,7,14,.62) 100%),
+    linear-gradient(180deg, rgba(5,7,14,.5) 0%, rgba(5,7,14,.34) 38%, rgba(5,7,14,.82) 100%)}
+.grain{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.07; mix-blend-mode:overlay;
+  background-size:180px 180px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+
+/* ---------- Glass ---------- */
+.glass{position:relative; isolation:isolate; background:var(--glass-fill);
+  -webkit-backdrop-filter:blur(1.4rem) saturate(1.8) brightness(1.08); backdrop-filter:blur(1.4rem) saturate(1.8) brightness(1.08);
+  box-shadow:var(--glass-shadow)}
+.glass::before{content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:radial-gradient(90% 60% at 16% 0%, rgba(255,255,255,.3), transparent 62%),
+             radial-gradient(70% 50% at 100% 100%, rgba(130,175,255,.18), transparent 60%)}
+
+/* ---------- Nav ---------- */
+.nav{position:fixed; top:0; left:0; right:0; z-index:20;
+  padding:calc(1rem + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  display:flex; justify-content:space-between; align-items:center; gap:1rem; pointer-events:none}
+.nav > *{pointer-events:auto}
+.logo{justify-self:start; display:block; padding:0; text-align:left; color:#fff}
+.logo .lockup{--lk:1.85rem; margin:0}
+.logo .w{filter:drop-shadow(0 .1rem .7rem rgba(0,0,0,.45))}
+.logo b{text-shadow:0 .1rem .8rem rgba(0,0,0,.45)}
+.about-btn{padding:.8rem 1.55rem; border-radius:99rem; font-size:.94rem; font-weight:500; color:var(--ink); transition:scale .35s var(--ease), color .25s}
+.about-btn:hover{scale:1.06; color:#fff}
+.about-btn:active{scale:.97}
+
+/* ---------- Stage ---------- */
+.stage{position:relative; z-index:2; flex:1; width:100%; max-width:120rem; margin-inline:auto;
+  display:flex; flex-direction:column; justify-content:center; gap:2rem; padding-block:7.6rem 1.5rem}
+.row-head{display:flex; align-items:baseline; justify-content:space-between; gap:1rem; padding-inline:var(--bleed); margin-bottom:.35rem}
+.row-head h2{margin:0; font-weight:300; font-size:clamp(1.45rem, 2.1vw, 2.1rem); letter-spacing:-.015em; line-height:1.1; text-wrap:balance}
+.row-head .mono{color:var(--ink-3)}
+.track-wrap{position:relative}
+.track{display:flex; gap:var(--gap); overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; overscroll-behavior-x:contain;
+  padding:1rem var(--bleed); margin-block:-1rem; scroll-padding-inline:var(--bleed);
+  -webkit-mask-image:linear-gradient(90deg, transparent var(--cut), #000 calc(var(--cut) + var(--fl)), #000 calc(100% - var(--fr)), transparent 100%);
+          mask-image:linear-gradient(90deg, transparent var(--cut), #000 calc(var(--cut) + var(--fl)), #000 calc(100% - var(--fr)), transparent 100%);
+  transition:--fl .3s, --fr .3s, --cut .3s}
+.track::-webkit-scrollbar{display:none}
+.track.can-prev{--fl:4%}
+.track:not(.can-prev){--cut:calc(var(--bleed) - 2px)}  /* before the reel is moved, nothing of the previous copy shows in the left margin */
+.track li{flex:0 0 var(--card-w); scroll-snap-align:start; min-width:0}
+
+.card{display:block; width:100%; text-align:left}
+.thumb{position:relative; display:block; aspect-ratio:16/9; border-radius:1.15rem; overflow:hidden; background:#101830;
+  box-shadow:inset 0 0 0 .06rem rgba(255,255,255,.18), 0 1rem 2.2rem rgba(0,0,0,.45);
+  transition:transform .5s var(--ease), opacity .4s, filter .4s, box-shadow .4s}
+.thumb img{width:100%; height:100%; object-fit:cover}
+.thumb video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .45s ease; pointer-events:none}
+.thumb video.on{opacity:1}
+.fv-fb{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none}
+.thumb::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.12), transparent 30%), linear-gradient(0deg, rgba(4,8,24,.5), transparent 42%);
+  box-shadow:inset 0 .06rem 0 rgba(255,255,255,.5), inset 0 0 0 .06rem rgba(255,255,255,.22)}
+.open{position:absolute; z-index:2; left:.9rem; bottom:.9rem; display:inline-flex; align-items:center; gap:.45rem; padding:.5rem .85rem .5rem 1rem;
+  border-radius:99rem; font-size:.85rem; font-weight:500; opacity:0; transform:translateY(.5rem); transition:opacity .3s, transform .45s var(--ease)}
+.open svg{width:.9rem; height:.9rem}
+.card:hover .thumb, .card:focus-visible .thumb{transform:scale(1.05); box-shadow:inset 0 0 0 .06rem rgba(255,255,255,.3), 0 1.6rem 3.4rem rgba(0,0,0,.6)}
+.card:hover .open, .card:focus-visible .open{opacity:1; transform:none}
+.track:has(.card:hover) .card:not(:hover) .thumb, .track:has(.card:focus-visible) .card:not(:focus-visible) .thumb{opacity:.5; filter:saturate(.6)}
+.meta{display:block; padding:.85rem .2rem 0}
+.meta .t{display:block; font-weight:500; font-size:1.08rem; letter-spacing:-.005em; line-height:1.2}
+.meta .s{display:block; margin-top:.15rem; color:var(--ink-2); font-size:.92rem; line-height:1.3}
+.meta .k{display:block; margin-top:.5rem; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+.arrow{position:absolute; top:calc(var(--card-w) * .5625 / 2 + 1rem); translate:0 -50%; z-index:5; width:3.1rem; height:3.1rem; border-radius:50%;
+  display:grid; place-items:center; opacity:0; transition:opacity .3s, scale .3s var(--ease)}
+.arrow svg{width:1.2rem; height:1.2rem}
+.arrow.prev{left:.2rem} .arrow.next{right:.2rem}
+.track-wrap:hover .arrow{opacity:1}
+.arrow:hover{scale:1.08}
+
+.card-in{animation:rise .8s var(--ease) both; animation-delay:calc(var(--i, 0) * 70ms)}
+@keyframes rise{from{opacity:0; transform:translateY(1rem)} to{opacity:1; transform:none}}
+
+/* ---------- Featured: one title in focus, a different one on every visit ---------- */
+.feat{display:flex; align-items:center; gap:clamp(1.5rem, 3.5vw, 3.5rem); padding:1rem var(--bleed) .4rem}
+.feat .card{flex:0 0 clamp(300px, 46vw, 680px); width:auto}
+.feat .open{display:none}
+.feat-info{min-width:0; max-width:34rem}
+.nb{white-space:nowrap}
+.feat-t{margin:0; font-weight:300; font-size:clamp(2rem, 3.6vw, 3.4rem); line-height:1.02; letter-spacing:-.025em; text-wrap:balance}
+.feat-s{margin:.6rem 0 0; font-size:clamp(1.05rem, 1.5vw, 1.35rem); font-weight:300; color:var(--ink-2); line-height:1.25; text-wrap:balance}
+.feat-k{margin:1.1rem 0 0; color:var(--ink-3)}
+.feat-go{margin-top:1.5rem}
+
+/* ---------- Footer ---------- */
+.foot{position:relative; z-index:2; width:100%; max-width:120rem; margin-inline:auto; display:flex; justify-content:space-between; align-items:center; gap:1rem 2rem; flex-wrap:wrap;
+  padding:1rem var(--bleed) calc(1.4rem + env(safe-area-inset-bottom, 0px)); color:var(--ink-2); font-size:.9rem}
+.foot .where{display:flex; gap:.9rem; align-items:center; flex-wrap:wrap}
+.foot .where .mono{color:var(--ink-3)}
+.foot nav{display:flex; gap:1.3rem; flex-wrap:wrap}
+.foot a, .foot button{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; text-decoration-color:rgba(255,255,255,.4); transition:color .2s, text-decoration-color .2s}
+.foot a:hover, .foot button:hover{color:#fff; text-decoration-color:#fff}
+
+/* ---------- Overlay (project sheet + about) ---------- */
+.overlay{position:fixed; inset:0; z-index:50}
+.overlay[hidden]{display:none}
+.overlay-bg{position:absolute; inset:0; background:rgba(3,6,14,.52); -webkit-backdrop-filter:blur(1.1rem) saturate(1.2); backdrop-filter:blur(1.1rem) saturate(1.2);
+  opacity:0; transition:opacity .4s ease}
+.overlay.is-open .overlay-bg{opacity:1}
+.overlay-scroll{position:absolute; inset:0; overflow-y:auto; overscroll-behavior:contain; display:flex; justify-content:center; align-items:flex-start;
+  padding-block:max(2.5vh, calc(12px + env(safe-area-inset-top, 0px))) calc(3rem + env(safe-area-inset-bottom, 0px));
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); scrollbar-width:thin}
+.sheet{width:min(64rem, 100%); margin-block:auto; border-radius:2.1rem; overflow:clip; opacity:0; transform:scale(.86)}
+.overlay.is-open .sheet{opacity:1; transform:none; transition:opacity .45s ease, transform .7s var(--ease)}
+.overlay.closing .sheet{opacity:0; transform:scale(.94); transition:opacity .25s ease, transform .3s ease}
+.overlay.closing .overlay-bg{opacity:0}
+.sheet.about{width:min(40rem, 100%)}
+.sheet-bar{position:sticky; top:0; z-index:6; height:0; padding:0}
+.close{position:absolute; top:1rem; right:1rem; width:2.8rem; height:2.8rem; border-radius:50%; display:grid; place-items:center; transition:scale .3s var(--ease)}
+.close svg{width:1.1rem; height:1.1rem}
+.close:hover{scale:1.1}
+
+.hero{position:relative; aspect-ratio:16/9; max-height:62vh; width:100%; background:#101830}
+.hero img, .hero video{width:100%; height:100%; object-fit:cover; display:block}
+.hero::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(6,10,30,0) 38%, rgba(8,14,44,.9) 100%)}
+.hero-text{position:absolute; z-index:2; left:0; right:0; bottom:0; padding:0 2.2rem 1.8rem}
+.title{margin:0; font-weight:300; font-size:clamp(2rem, 4.6vw, 3.9rem); line-height:1.02; letter-spacing:-.025em; text-wrap:balance}
+.sub{margin:.45rem 0 0; font-size:clamp(1.05rem, 1.7vw, 1.4rem); font-weight:300; color:var(--ink-2); line-height:1.25; text-wrap:balance}
+.actions{display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.2rem}
+.btn{display:inline-flex; align-items:center; gap:.55rem; padding:.72rem 1.3rem; border-radius:99rem; font-size:.95rem; font-weight:500; text-decoration:none;
+  border:.1rem solid rgba(255,255,255,.7); transition:background .25s, color .25s, scale .3s var(--ease)}
+.btn svg{width:.95rem; height:.95rem}
+.btn.primary{background:#fff; color:#0b1330; border-color:#fff}
+.btn.primary:hover{background:rgba(255,255,255,.86)}
+.btn.ghost{background:rgba(255,255,255,.1); color:#fff}
+.btn.ghost:hover{background:#fff; color:#0b1330}
+.btn:active{scale:.97}
+
+.sheet-body{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.7fr); gap:2rem 3rem; padding:2.1rem 2.2rem 2.2rem}
+.tags{display:flex; flex-wrap:wrap; gap:.45rem}
+.tag{padding:.36rem .75rem; border-radius:99rem; border:.06rem solid var(--line); background:rgba(255,255,255,.07); color:var(--ink-2)}
+.note{margin:1rem 0 0; color:var(--ink-3); font-size:.9rem; font-style:italic; line-height:1.35}
+.eyebrow{margin:0 0 .9rem; color:var(--ink-3)}
+.credits{display:grid; grid-template-columns:minmax(7.5rem, 10.5rem) minmax(0, 1fr); gap:.6rem 1.2rem; margin:0}
+.credits dt{padding-top:.2rem; color:var(--ink-3)}
+.credits dd{margin:0; font-size:.98rem; line-height:1.35; text-wrap:pretty}
+.credits .brk{grid-column:1 / -1; height:.7rem}
+.credits .cr{display:contents}                       /* default: label | name, side by side */
+.credits .nm{display:inline-block; white-space:nowrap}   /* a name never breaks: lines only wrap between names */
+.credits .cr.wide{display:block; grid-column:1 / -1; margin:0}
+/* long lists (and phones): two columns, label above the name, to save vertical space (set by fitCredits) */
+.credits.cols{grid-template-columns:repeat(var(--n, 2), minmax(0, 1fr)); gap:.75rem 1.4rem}
+.credits.cols .cr{display:block; min-width:0}
+.credits.cols dt{padding-top:0; margin-bottom:.12rem; font-size:.66rem; line-height:1.25}
+.credits.cols dd{font-size:.92rem; line-height:1.28}
+.credits-empty{margin:0; color:var(--ink-2); font-size:.98rem}
+.gallery{border-top:.06rem solid var(--line); padding:1.6rem 2.2rem 2rem}
+.shots{display:grid; grid-template-columns:repeat(var(--c, 3), minmax(0, 1fr)); gap:.5rem}
+.shot{position:relative; display:block; aspect-ratio:var(--ar, 4/3); border-radius:1rem; overflow:hidden;
+  background:linear-gradient(145deg, rgba(255,255,255,.15), rgba(255,255,255,.04));
+  box-shadow:inset 0 0 0 .06rem rgba(255,255,255,.16), inset 0 .06rem 0 rgba(255,255,255,.32)}
+.shot img, .shot video{width:100%; height:100%; object-fit:cover; display:block}
+/* rows of photos with different shapes: every tile in a row has the same height and nothing is cropped */
+.shots.just{display:flex; flex-direction:column}
+.jr{display:flex; gap:.5rem}
+.just .shot{aspect-ratio:var(--r); flex:var(--r) 1 0; min-width:0}
+.jr > .shot:only-child{flex:1 1 100%}   /* a row with a single image fills the width */
+.shot.vid{cursor:pointer; padding:0; border:0; color:#fff}
+.shot.vid .pbtn{position:absolute; right:.7rem; bottom:.7rem; width:2.3rem; height:2.3rem; border-radius:50%; display:grid; place-items:center;
+  background:rgba(255,255,255,.2); -webkit-backdrop-filter:blur(.9rem) saturate(1.6); backdrop-filter:blur(.9rem) saturate(1.6);
+  box-shadow:inset 0 0 0 .06rem rgba(255,255,255,.4), 0 .6rem 1.6rem rgba(0,0,0,.3); transition:scale .3s var(--ease), background .3s}
+.shot.vid .pbtn svg{width:.8rem; height:.8rem; margin-left:.08rem}
+.shot.vid:hover .pbtn{scale:1.1; background:rgba(255,255,255,.3)}
+/* video player (opens over the project page) */
+.vbox{position:fixed; inset:0; z-index:300; display:grid; place-items:center; padding:clamp(.8rem, 4vw, 3rem); background:rgba(2,4,14,.82); -webkit-backdrop-filter:blur(1.2rem); backdrop-filter:blur(1.2rem); opacity:0; transition:opacity .3s}
+.vbox.show{opacity:1}
+.vbox[hidden]{display:none}
+.vbox img, .vbox video{display:block; width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 7rem); border-radius:1rem; background:#000; box-shadow:0 2rem 5rem rgba(0,0,0,.5)}
+.vbox .close{position:absolute; top:max(.9rem, env(safe-area-inset-top, 0px)); right:.9rem}
+html[data-ui="vhs"] .vbox video, html[data-ui="vhs"] .vbox img{border-radius:.3rem}
+.vbox img[hidden], .vbox video[hidden]{display:none}
+.vbox img{object-fit:contain}
+.vnav{position:absolute; top:50%; translate:0 -50%; width:2.8rem; height:2.8rem; border-radius:50%; display:grid; place-items:center; transition:scale .3s var(--ease), opacity .2s}
+.vnav svg{width:1.1rem; height:1.1rem}
+.vnav.prev{left:max(.8rem, env(safe-area-inset-left, 0px))}
+.vnav.next{right:max(.8rem, env(safe-area-inset-right, 0px))}
+.vnav:hover{scale:1.08}
+.vbox.single .vnav{display:none}
+.shot img{cursor:zoom-in}
+@media (max-width:760px){ .vnav{top:auto; bottom:max(1rem, env(safe-area-inset-bottom, 0px)); translate:0 0; width:2.6rem; height:2.6rem} .vnav.prev{left:calc(50% - 3.2rem)} .vnav.next{right:calc(50% - 3.2rem)} }
+.shot.ph{display:grid; place-items:center; color:var(--ink-3)}
+.more{border-top:.06rem solid var(--line); padding:1.5rem 2.2rem 2rem}
+.minis{display:flex; gap:.9rem; overflow-x:auto; scrollbar-width:none; padding-block:.4rem}
+.minis::-webkit-scrollbar{display:none}
+.mini{flex:0 0 clamp(11rem, 24vw, 15rem); text-align:left}
+.mini .thumb{border-radius:.9rem; box-shadow:inset 0 0 0 .06rem rgba(255,255,255,.2)}
+.mini:hover .thumb{transform:scale(1.04)}
+.mini span.t{display:block; margin-top:.55rem; font-size:.9rem; font-weight:500}
+
+/* ---------- Small message bubble: close (x), shrink to a bar (-), expand = open About (arrow). Light glass, bottom left. ---------- */
+.pop{position:fixed; z-index:80; left:calc(max(16px, env(safe-area-inset-left, 0px)) + .4rem); bottom:calc(1.3rem + env(safe-area-inset-bottom, 0px)); width:min(16rem, calc(100vw - 8.5rem));
+  padding:.55rem .75rem .75rem .9rem; border-radius:1.2rem; text-align:left; font-size:.78rem; line-height:1.34; font-weight:300; color:rgba(255,255,255,.94); text-shadow:0 .06rem .5rem rgba(0,0,0,.35);
+  background:linear-gradient(140deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,.04) 46%, rgba(255,255,255,.1) 100%), rgba(8,14,40,.3);
+  -webkit-backdrop-filter:blur(1.8rem) saturate(1.9) brightness(1.04); backdrop-filter:blur(1.8rem) saturate(1.9) brightness(1.04);
+  box-shadow:0 1rem 2.6rem rgba(0,0,0,.28), inset 0 0 0 .06rem rgba(255,255,255,.2), inset 0 .06rem 0 rgba(255,255,255,.4);
+  opacity:0; translate:0 .7rem; scale:.97; transition:opacity .5s var(--ease), translate .5s var(--ease), scale .5s var(--ease)}
+.pop::before{border-radius:inherit; opacity:.55}
+.pop.show{opacity:1; translate:0 0; scale:1}
+.pop[hidden]{display:none}
+.ph{display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin:0 0 .35rem}
+.pop .pl{color:var(--ink-2); font-size:.62rem; letter-spacing:.06em; white-space:nowrap}
+.pc-w{display:flex; gap:.15rem; margin-right:-.2rem}
+.pc{width:1.45rem; height:1.45rem; display:grid; place-items:center; border-radius:50%; color:rgba(255,255,255,.62); transition:color .2s, background .2s}
+.pc:hover{color:#fff; background:rgba(255,255,255,.16)}
+.pc svg{width:.72rem; height:.72rem; display:block}
+.pop p{margin:0 0 .4rem; text-wrap:pretty; cursor:pointer}
+.pop p:last-child{margin:0}
+.pop a{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; text-decoration-color:rgba(255,255,255,.5)}
+.pop a:hover{color:var(--accent)}
+/* shrunk: a small bar */
+.pop.min{width:auto; padding:.38rem .5rem .38rem .85rem; border-radius:99rem; cursor:pointer}
+.pop.min .ph{margin:0; gap:.7rem}
+.pop.min .pb, .pop.min .pc-min, .pop.min .pc-x{display:none}
+.pop.min .pc-open{pointer-events:none}
+html.locked .pop{opacity:0; pointer-events:none}
+html[data-ui="vhs"] .pop{border-radius:.35rem}
+html[data-ui="vhs"] .pop.min{border-radius:.35rem}
+/* About */
+.about-in{padding:2.6rem 2.4rem 2.4rem}
+.lockup{--lk:clamp(2.2rem, 7vw, 3.4rem); display:inline-flex; flex-direction:column; width:fit-content; margin-bottom:.4rem}
+/* WILLIAM: the gif has ~4% of empty margin on each side, so it is cropped to the drawing (x 90 to 2115 of 2204)
+   and its width follows the width of GALEONE exactly */
+.w{display:block; position:relative; overflow:hidden; width:0; min-width:100%; aspect-ratio:2025 / 571; margin-bottom:calc(var(--lk) * -.04)}
+.w img{position:absolute; top:0; left:calc(-100% * 90 / 2025); width:calc(100% * 2204 / 2025); height:auto; max-width:none}
+.lockup b{font-family:var(--f-brand); font-weight:300; text-transform:uppercase; font-size:var(--lk); line-height:1; letter-spacing:.045em; margin-left:-.05em; margin-right:-.09em}
+.role{margin:.9rem 0 1.8rem; color:var(--ink-3)}
+.txt p{margin:0 0 1.05rem; font-size:clamp(1.12rem, 2.4vw, 1.3rem); font-weight:300; line-height:1.3; color:#fff; text-wrap:pretty}
+.txt a{text-decoration-thickness:1px; text-underline-offset:.18em}
+.txt a:hover{color:var(--accent)}
+.mail{display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; margin:1.4rem 0 0}
+
+/* ---------- Mobile background video (devices without hover) ---------- */
+.bd-video{position:absolute; inset:-6%; width:112%; height:112%; max-width:none; object-fit:cover; display:none; opacity:.62;
+  filter:blur(16px) saturate(1.5); pointer-events:none}
+.bd-video.show{display:block}
+html.vplay .bd-layer{display:none}
+
+/* ---------- Interface switch (top right, next to About) ---------- */
+.nav-r{display:flex; align-items:center; gap:.6rem}
+.ui-switch{width:2.55rem; height:2.55rem; border-radius:50%; display:grid; place-items:center; color:#fff; opacity:.72; transition:opacity .3s, scale .3s var(--ease)}
+.ui-switch:hover, .ui-switch:focus-visible{opacity:1; scale:1.08}
+.ui-switch:active{scale:.93}
+.ui-switch svg{width:56%; height:56%; display:block}
+.ui-switch .fm{display:none; width:100%; height:100%; place-items:center}
+html[data-ui="glass"] .ui-switch .fm-vhs, html[data-ui="vhs"] .ui-switch .fm-glass{display:grid}
+
+/* ---------- View button (bottom right): rows <-> all titles in a grid ---------- */
+.ui-fab{position:fixed; z-index:90; right:calc(max(16px, env(safe-area-inset-right, 0px)) + .4rem); bottom:calc(1.3rem + env(safe-area-inset-bottom, 0px))}
+.fab-main{width:3.1rem; height:3.1rem; border-radius:50%; display:grid; place-items:center; color:#fff; transition:scale .3s var(--ease)}
+.fab-main:hover{scale:1.08}
+.fab-main:active{scale:.93}
+.fab-main svg{width:54%; height:54%; display:block}
+.fab-main .fm{display:none; width:100%; height:100%; place-items:center}
+html:not([data-view="grid"]) .fab-main .fm-grid, html[data-view="grid"] .fab-main .fm-rows{display:grid}
+html.locked .ui-fab{opacity:0; pointer-events:none}   /* not over a project sheet or About */
+.ui-fab{transition:opacity .25s}
+/* the grid replaces the rows */
+.grid-view{display:none}
+html[data-view="grid"] .grid-view{display:block}
+html[data-view="grid"] .stage > .row:not(.grid-view){display:none}
+.grid{list-style:none; margin:0; padding:1rem var(--bleed) .4rem; display:grid; grid-template-columns:repeat(auto-fill, minmax(clamp(14.5rem, 21vw, 21rem), 1fr)); gap:1.9rem var(--gap)}
+.grid li{min-width:0}
+.grid:has(.card:hover) .card:not(:hover) .thumb, .grid:has(.card:focus-visible) .card:not(:focus-visible) .thumb{opacity:.5; filter:saturate(.6)}
+.foot{padding-right:calc(var(--bleed) + 4.6rem)}
+.crt, .tune{display:none}
+@media (max-width:760px){
+  .fab-main{width:3.6rem; height:3.6rem}
+  .ui-switch{width:2.4rem; height:2.4rem}
+  .nav-r{gap:.5rem}
+  .grid{grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1.3rem .7rem; padding-top:.6rem}
+  .grid .meta .t{font-size:.92rem}
+  .grid .meta .s{font-size:.8rem}
+  .grid .meta .k{display:none}
+  .grid .open{display:none}
+  .ui-fab{bottom:calc(.9rem + env(safe-area-inset-bottom, 0px))}
+  .foot{padding-right:var(--bleed); padding-bottom:calc(5.2rem + env(safe-area-inset-bottom, 0px))}
+}
+
+/* ---------- Window wrapper: in the glass interface it only fills the screen ---------- */
+.win{position:absolute; inset:0}
+.win-halo, .win-rim{display:none}
+
+/* ---------- Covers: the screen wrapper only matters in the old TV interface ---------- */
+.scr{display:contents}
+
+/* ---------- Scroll hint (project and About sheets): very faint, gone at the first scroll ---------- */
+.scroll-hint{position:absolute; left:50%; bottom:calc(1.1rem + env(safe-area-inset-bottom, 0px)); translate:-50% 0; z-index:4; width:2.7rem; height:2.7rem; border-radius:50%;
+  display:grid; place-items:center; color:#fff; border:.06rem solid rgba(255,255,255,.26); background:rgba(255,255,255,.05);
+  opacity:0; pointer-events:none; transition:opacity .7s ease, background .3s; filter:drop-shadow(0 .1rem .5rem rgba(0,0,0,.55))}
+.scroll-hint.show{opacity:.48; pointer-events:auto}
+.scroll-hint.show:hover{opacity:.9; background:rgba(255,255,255,.12)}
+.scroll-hint svg{width:1.05rem; height:1.05rem; animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(-.12rem)} 50%{transform:translateY(.22rem)}}
+
+/* ==========================================================================
+   OLD TV: the same streaming layout seen on a worn 80s-90s television.
+   Broadcast-ident type with a soft phosphor bloom, scanlines, a slow tracking roll, colour fringing on titles,
+   covers on bulging tube glass. Warm off-white and OSD blue only: no game colours.
+   ========================================================================== */
+html[data-ui="vhs"]{
+  --bg:#05060f; --ink:#f1eee6; --ink-2:rgba(241,238,230,.84); --ink-3:rgba(214,222,255,.64); --line:rgba(214,222,255,.22); --accent:#c6d2ff;
+  --f-osd:"VT323","Courier New",ui-monospace,monospace;
+  --osd-blue:#1b2bd6;
+  --blue:#b3c1ff; --rec:#ff4a3d;
+  --glow:0 0 .6rem rgba(160,180,255,.34);
+  --glow-2:0 0 1rem rgba(170,190,255,.55);
+  --rgb:.05em 0 rgba(255,60,90,.5), -.05em 0 rgba(0,225,255,.42);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+/* the soft bloom around every piece of text is inherited from here */
+html[data-ui="vhs"] body{text-shadow:var(--glow)}
+html[data-ui="vhs"] .mono{letter-spacing:.14em}
+
+/* screen effects over everything */
+html[data-ui="vhs"] .crt{display:block; position:fixed; inset:0; z-index:80; pointer-events:none; overflow:hidden}
+.crt-scan{position:absolute; inset:0; background:repeating-linear-gradient(to bottom, rgba(0,0,0,.17) 0 1px, transparent 1px 3px);}
+.crt-roll{position:absolute; left:0; right:0; top:-26vh; height:24vh; animation:roll 9s linear infinite;
+  background:linear-gradient(180deg, transparent, rgba(255,255,255,.04) 40%, rgba(255,255,255,.08) 55%, transparent)}
+.crt-noise{position:absolute; inset:-10%; opacity:.08; background-size:200px 200px; animation:noise .5s steps(4) infinite;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.crt-vig{position:absolute; inset:0;
+  background:radial-gradient(60% 50% at 50% 42%, rgba(150,175,255,.05), transparent 70%), radial-gradient(130% 110% at 50% 50%, transparent 58%, rgba(0,0,0,.5) 100%)}
+/* head-switching noise along the bottom edge, and a tracking band that crosses the screen now and then */
+.crt-head{position:absolute; left:-3%; right:-3%; bottom:0; height:clamp(6px, 1vh, 11px); opacity:.32;
+  background:linear-gradient(to bottom, transparent, rgba(10,12,28,.5) 45%, rgba(10,12,28,.78)), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='40'><filter id='h' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.015 .9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  9 0 0 0 -4.6'/></filter><rect width='300' height='40' filter='url(%23h)'/></svg>") 0 0 / 300px 100%; animation:headsw .6s steps(1) infinite}
+.crt-tear{position:absolute; left:0; right:0; top:-9vh; height:6vh; opacity:0; animation:tear 22s linear infinite;
+  background:linear-gradient(to bottom, transparent, rgba(255,255,255,.07) 30%, rgba(255,255,255,.12) 50%, transparent), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='40'><filter id='h' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.015 .9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  9 0 0 0 -4.6'/></filter><rect width='300' height='40' filter='url(%23h)'/></svg>") 0 0 / 300px 100%}
+@keyframes headsw{0%{transform:translateX(0)} 20%{transform:translateX(-1.4%)} 40%{transform:translateX(.9%)} 60%{transform:translateX(-.6%)} 80%{transform:translateX(1.6%)}}
+@keyframes tear{0%,92%{transform:translateY(0); opacity:0} 93%{opacity:.3} 98%{opacity:.2} 100%{transform:translateY(120vh); opacity:0}}
+/* timebase error: the picture shudders for a split second while the band passes */
+html[data-ui="vhs"] .stage, html[data-ui="vhs"] .nav, html[data-ui="vhs"] .foot{animation:wob 22s linear infinite}
+@keyframes wob{0%,95.5%{transform:none} 96%{transform:translateX(-1.5px)} 96.5%{transform:translateX(1px)} 97%{transform:translateX(-.5px)} 97.5%,100%{transform:none}}
+@keyframes roll{to{transform:translateY(160vh)}}
+@keyframes noise{0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-2%)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes track{0%{transform:translateY(-110%); opacity:0} 10%{opacity:1} 100%{transform:translateY(330%); opacity:1}}
+@keyframes jit{0%{transform:translateX(-3px) scale(1.03)} 50%{transform:translateX(3px) scale(1.04)} 100%{transform:scale(1.05)}}
+/* tuning flash when the interface changes */
+.tune{position:fixed; inset:0; z-index:85; pointer-events:none; opacity:0;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.5) 0 2px, rgba(10,10,40,.7) 2px 5px)}
+html.tuning .tune{display:block; animation:tune .55s steps(7) 1}
+@keyframes tune{0%{opacity:0} 14%{opacity:.85; transform:translateX(-1.5%)} 34%{opacity:.45; transform:translateX(1.5%) skewX(2deg)} 60%{opacity:.7; transform:translateX(-.8%)} 100%{opacity:0; transform:none}}
+
+/* backdrop */
+html[data-ui="vhs"] .bd-layer{filter:blur(20px) saturate(1.2) sepia(.2) hue-rotate(-8deg) contrast(1.08)}
+html[data-ui="vhs"] .bd-layer.on{opacity:.66}
+html[data-ui="vhs"] .bd-video{filter:blur(16px) saturate(1.15) sepia(.2) contrast(1.08)}
+html[data-ui="vhs"] .grain{display:none}
+
+/* glass becomes a dark tube panel with a thin light edge and a soft halo */
+html[data-ui="vhs"] .glass{background:linear-gradient(180deg, rgba(18,20,42,.72), rgba(7,8,22,.84)); -webkit-backdrop-filter:blur(.7rem) saturate(1.15); backdrop-filter:blur(.7rem) saturate(1.15);
+  border:1px solid rgba(214,222,255,.34); border-radius:.6rem; color:var(--ink);
+  box-shadow:0 0 0 1px rgba(0,0,0,.55), 0 0 1.5rem rgba(150,172,255,.2), inset 0 0 1.2rem rgba(150,170,255,.08)}
+html[data-ui="vhs"] .glass::before{background:repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 3px)}
+
+/* nav */
+html[data-ui="vhs"] .logo .w, html[data-ui="vhs"] .about-in .w{filter:drop-shadow(.09rem 0 0 rgba(255,60,90,.68)) drop-shadow(-.09rem 0 0 rgba(0,225,255,.6)) drop-shadow(0 0 .6rem rgba(180,198,255,.55))}
+html[data-ui="vhs"] .logo b, html[data-ui="vhs"] .about-in b{text-shadow:var(--rgb), 0 0 .7rem rgba(180,198,255,.55)}
+html[data-ui="vhs"] .about-btn{font-size:.78rem; font-weight:500; letter-spacing:.22em; text-transform:uppercase; padding:.85rem 1.35rem .8rem}
+html[data-ui="vhs"] .about-btn:hover{scale:1.04; box-shadow:0 0 0 1px rgba(0,0,0,.55), 0 0 2.2rem rgba(170,190,255,.42), inset 0 0 1.2rem rgba(170,190,255,.14)}
+
+/* reels: the channel number is the only OSD stamp left */
+html[data-ui="vhs"] .row-head{align-items:center}
+html[data-ui="vhs"] .row-head h2{display:flex; align-items:center; flex:1; min-width:0; font-weight:300; text-transform:uppercase; letter-spacing:.16em; font-size:clamp(1.05rem, 1.55vw, 1.55rem); line-height:1;
+  text-shadow:var(--rgb), var(--glow-2)}
+html[data-ui="vhs"] .row-head h2::before{content:attr(data-ch); flex:none; white-space:nowrap; margin-right:.9em; padding:.2em .55em .05em; font-family:var(--f-osd); font-weight:400; font-size:1.3em; letter-spacing:.06em; line-height:1;
+  background:var(--osd-blue); color:#fff; border:1px solid rgba(243,240,228,.6); text-shadow:none; box-shadow:0 0 1rem rgba(60,85,255,.38)}
+/* thin broadcast rule that runs from the title to the counter */
+html[data-ui="vhs"] .row-head h2::after{content:""; flex:1; min-width:1rem; height:1px; margin:0 1.4rem 0 1.5rem; background:linear-gradient(90deg, rgba(214,222,255,.38), rgba(214,222,255,0))}
+html[data-ui="vhs"] .row-head .mono{white-space:nowrap}
+html[data-ui="vhs"] .row-head .mono::before{content:"\25CF  "; color:var(--rec); text-shadow:0 0 .5rem rgba(255,74,61,.6); animation:blink 1.4s steps(1) infinite}
+
+/* covers: bulging tube glass. The outline is a clip-path shared by cover, trailer and halo */
+html[data-ui="vhs"] .thumb{border-radius:0; overflow:visible; background:none; box-shadow:none;
+  filter:drop-shadow(0 0 .3rem rgba(190,205,255,.42)) drop-shadow(0 .9rem 1.3rem rgba(0,0,0,.55)) drop-shadow(0 0 1.5rem rgba(120,150,255,.16))}
+html[data-ui="vhs"] .thumb::after{display:none}
+html[data-ui="vhs"] .scr{position:absolute; inset:0; display:block; overflow:hidden; clip-path:url(#bow); background:#0a0c18}
+html[data-ui="vhs"] .scr::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:radial-gradient(110% 90% at 28% 0%, rgba(255,255,255,.15), transparent 48%),
+             radial-gradient(115% 105% at 50% 50%, transparent 58%, rgba(0,0,0,.5) 100%),
+             repeating-linear-gradient(to bottom, rgba(0,0,0,.2) 0 1px, transparent 1px 3px)}
+html[data-ui="vhs"] .scr::before{content:""; position:absolute; left:0; right:0; top:0; height:34%; z-index:1; pointer-events:none; opacity:0; transform:translateY(-110%);
+  background:linear-gradient(180deg, transparent, rgba(255,255,255,.2), transparent)}
+html[data-ui="vhs"] .card:hover .scr::before, html[data-ui="vhs"] .card:focus-visible .scr::before{animation:track .9s linear infinite}
+html[data-ui="vhs"] .card:hover .thumb, html[data-ui="vhs"] .card:focus-visible .thumb{animation:jit .26s steps(2) 1; box-shadow:none;
+  filter:drop-shadow(0 0 .4rem rgba(210,222,255,.7)) drop-shadow(0 1.2rem 1.8rem rgba(0,0,0,.65)) drop-shadow(0 0 2.2rem rgba(130,160,255,.34))}
+html[data-ui="vhs"] .track:has(.card:hover) .card:not(:hover) .thumb, html[data-ui="vhs"] .track:has(.card:focus-visible) .card:not(:focus-visible) .thumb,
+html[data-ui="vhs"] .grid:has(.card:hover) .card:not(:hover) .thumb, html[data-ui="vhs"] .grid:has(.card:focus-visible) .card:not(:focus-visible) .thumb{
+  opacity:.45; filter:drop-shadow(0 0 .25rem rgba(190,205,255,.22)) saturate(.7)}
+/* "PLAY" is a plain on-screen stamp, no button */
+html[data-ui="vhs"] .open{left:1.5rem; bottom:1.1rem; padding:0; border:0; border-radius:0; background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none}
+html[data-ui="vhs"] .open::before{display:none}
+html[data-ui="vhs"] .open .o-t, html[data-ui="vhs"] .open svg{display:none}
+html[data-ui="vhs"] .open::after{content:"\25B6  PLAY"; font-family:var(--f-osd); font-size:1.5rem; letter-spacing:.08em; line-height:1; color:#fff;
+  text-shadow:0 0 .6rem rgba(190,205,255,.9), 0 .08rem .35rem rgba(0,0,0,.9)}
+html[data-ui="vhs"] .meta .t{font-weight:500; letter-spacing:.01em; text-shadow:var(--rgb), var(--glow)}
+html[data-ui="vhs"] .meta .k{color:var(--blue)}
+html[data-ui="vhs"] .meta .k::before{content:"\25B8  "}
+html[data-ui="vhs"] .feat-t{font-weight:400; letter-spacing:.03em; text-shadow:var(--rgb), var(--glow-2)}
+html[data-ui="vhs"] .feat-k{color:var(--blue)}
+html[data-ui="vhs"] .feat-k::before{content:"\25B8  "}
+
+/* footer */
+html[data-ui="vhs"] .foot{font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; border-top:1px solid rgba(214,222,255,.16)}
+html[data-ui="vhs"] .foot .where .mono{font-size:inherit; letter-spacing:inherit}
+html[data-ui="vhs"] .foot button{letter-spacing:inherit; text-transform:inherit}
+
+/* sheet: a tube screen, hero stays sharp, scanlines and halo stay on top */
+html[data-ui="vhs"] .overlay-bg{background:rgba(2,3,12,.62); -webkit-backdrop-filter:blur(.5rem) saturate(.9); backdrop-filter:blur(.5rem) saturate(.9)}
+/* windows (project and About): a tube screen that bulges slightly. The outline is computed in JS from the real size */
+html[data-ui="vhs"] .win{inset:auto; left:50%; top:50%; translate:-50% -50%; width:min(64rem, calc(100% - 1.6rem)); max-height:calc(100vh - 1.6rem); max-height:calc(100dvh - 1.6rem); opacity:0; transform:scale(.9)}
+html[data-ui="vhs"] .win.about{width:min(40rem, calc(100% - 1.6rem))}
+html[data-ui="vhs"] .overlay.is-open .win{opacity:1; transform:none; transition:opacity .45s ease, transform .7s var(--ease)}
+html[data-ui="vhs"] .overlay.closing .win{opacity:0; transform:scale(.94); transition:opacity .25s ease, transform .3s ease}
+html[data-ui="vhs"] .overlay-scroll{position:relative; z-index:1; inset:auto; display:block; padding:0; max-height:inherit}
+html[data-ui="vhs"] .sheet, html[data-ui="vhs"] .overlay.closing .sheet{width:100%; margin:0; border:0; border-radius:0; opacity:1; transform:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+  background:linear-gradient(180deg, rgba(18,20,42,.9), rgba(7,8,22,.94)); box-shadow:inset 0 0 5rem rgba(0,0,0,.4)}
+html[data-ui="vhs"] .win-halo, html[data-ui="vhs"] .win-rim{display:block; position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none}
+html[data-ui="vhs"] .win-halo{z-index:0; filter:blur(1.2rem)}
+html[data-ui="vhs"] .win-halo path{fill:rgba(120,150,255,.36)}
+html[data-ui="vhs"] .win-rim{z-index:3}
+html[data-ui="vhs"] .win-rim path{fill:none; stroke:rgba(214,222,255,.38); stroke-width:1.5}
+html[data-ui="vhs"] .hero::before{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); box-shadow:inset 0 0 5rem rgba(0,0,0,.38)}
+html[data-ui="vhs"] .hero img{filter:saturate(1.05) contrast(1.03)}
+html[data-ui="vhs"] .title{font-weight:400; text-transform:uppercase; letter-spacing:.03em; text-shadow:var(--rgb), var(--glow-2)}
+html[data-ui="vhs"] .sub{text-shadow:0 .08rem .4rem rgba(0,0,0,.7), var(--glow)}
+html[data-ui="vhs"] .eyebrow{color:var(--blue); text-shadow:var(--glow-2)}
+html[data-ui="vhs"] .eyebrow::before{content:"\25B8  "}
+html[data-ui="vhs"] .credits dt{color:var(--blue)}
+html[data-ui="vhs"] .tag{border-radius:.25rem; background:rgba(214,222,255,.05); border-color:rgba(214,222,255,.34); color:var(--ink)}
+html[data-ui="vhs"] .shot{border-radius:.3rem}
+html[data-ui="vhs"] .shot.ph{background:repeating-linear-gradient(to bottom, rgba(255,255,255,.06) 0 1px, transparent 1px 3px), rgba(214,222,255,.06)}
+html[data-ui="vhs"] .btn{border-radius:.4rem; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase}
+html[data-ui="vhs"] .btn.primary{background:#f1eee6; border-color:#f1eee6; color:#0b0c1c; text-shadow:none; box-shadow:0 0 1.2rem rgba(200,212,255,.34)}
+html[data-ui="vhs"] .btn.primary:hover{background:#fff; border-color:#fff; box-shadow:0 0 1.8rem rgba(210,222,255,.6)}
+html[data-ui="vhs"] .btn.ghost:hover{background:#f1eee6; border-color:#f1eee6; color:#0b0c1c; text-shadow:none}
+html[data-ui="vhs"] .mini .thumb{border-radius:0}
+html[data-ui="vhs"] .close{border-radius:.4rem}
+html[data-ui="vhs"] .scroll-hint{border-color:rgba(214,222,255,.32); box-shadow:0 0 .9rem rgba(160,180,255,.22)}
+@media (prefers-reduced-motion:reduce){ .crt-roll, .crt-noise, .crt-head, .crt-tear, .scroll-hint svg{animation:none} .crt-roll, .crt-tear{display:none} html[data-ui="vhs"] .row-head .mono::before, html[data-ui="vhs"] .stage, html[data-ui="vhs"] .nav, html[data-ui="vhs"] .foot{animation:none} }
+
+/* ---------- Responsive ---------- */
+@media (max-width:760px){
+  :root{--card-w:78vw; --bleed:.6rem}
+  .stage{padding-top:6.6rem; gap:2.2rem}
+  .logo .lockup{--lk:1.4rem}
+  .about-btn{padding:.7rem 1.25rem; font-size:.9rem}
+  .arrow{display:none}
+  .feat{flex-direction:column; align-items:stretch; gap:1.1rem; padding-top:.6rem}
+  .feat .card{flex:none; width:100%}
+  .feat-info{padding-inline:.2rem}
+  .sheet{border-radius:1.6rem}
+  .hero{aspect-ratio:16/10}
+  .hero::after{background:linear-gradient(180deg, rgba(6,10,30,0) 55%, rgba(8,14,44,.5) 100%)}
+  .hero-text{position:relative; z-index:2; padding:1.4rem 1.4rem 1.5rem}
+  .sheet-body{grid-template-columns:minmax(0,1fr); padding:1.6rem 1.4rem 1.8rem; gap:1.8rem}
+  .credits{grid-template-columns:minmax(0,1fr); gap:.1rem}
+  .credits dt{padding-top:.7rem}
+  .credits.cols{column-gap:.9rem}
+  .credits.cols dd{font-size:.86rem}
+  .gallery{padding:1.4rem 1.4rem 1.6rem}
+  .shots{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .jr{flex-direction:column}
+  .just .shot{flex:none; width:100%}
+  /* Vivi: on phones the justified rows become the same 2-column 4:3 grid as Liffo (last odd tile spans full width) */
+  .shots.just.mgrid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.5rem}
+  .mgrid .jr{display:contents}
+  .mgrid .shot, .mgrid .jr > .shot:only-child{aspect-ratio:4/3; width:auto; flex:none}
+  .mgrid .jr:last-child .shot:last-child{grid-column:1 / -1; aspect-ratio:16/9}
+  .more{padding:1.4rem 1.4rem 1.8rem}
+  .about-in{padding:2.4rem 1.5rem 1.8rem}
+  .foot{padding-top:.6rem}
+  html[data-ui="vhs"] .row-head h2{font-size:.98rem; letter-spacing:.1em}
+  html[data-ui="vhs"] .row-head h2::before{margin-right:.7em; padding:.2em .45em .05em}
+  html[data-ui="vhs"] .row-head h2::after{display:none}
+  html[data-ui="vhs"] .row-head .mono{font-size:.66rem; letter-spacing:.08em}
+  html[data-ui="vhs"] .foot{letter-spacing:.08em}
+}
+@media (hover:none){ .arrow{display:none} .open{opacity:1; transform:none} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; animation-delay:0s !important; transition-duration:.001ms !important}
+}
+
+/* ==========================================================================
+   LUMEN LOOK (alternative version): same streaming structure, branding of the "Lumen" page.
+   Geist (thin, tight) + Instrument Serif italic + Geist Mono. The blurred light of the trailers is the only light,
+   with a moving film grain on top. Hairlines instead of glossy glass. Applies to the main interface; the old TV one keeps its own look.
+   ========================================================================== */
+@keyframes gr{0%{transform:translate(0,0)} 20%{transform:translate(-3%,2%)} 40%{transform:translate(2%,-3%)} 60%{transform:translate(-2%,-1%)} 80%{transform:translate(3%,3%)} 100%{transform:translate(0,0)}}
+@keyframes drift{from{transform:scale(1.12) translate(-2.5%, -1.5%)} to{transform:scale(1.34) translate(2.5%, 2%)}}
+.aura{position:absolute; inset:0; overflow:hidden}
+.al{position:absolute; inset:-14%; opacity:0; transition:opacity 1.9s ease}
+.al.on{opacity:1}
+/* v2: the featured Vivi video is very saturated, so its light is softer, wider and a little darker */
+.al.soft video, .al.soft img{filter:blur(120px) saturate(1.3) brightness(.64)}
+.al video, .al img{position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; filter:blur(74px) saturate(2); animation:drift 30s ease-in-out infinite alternate}
+.al video{opacity:0; transition:opacity 1.2s ease}
+.al video.pl{opacity:1}
+html[data-ui="vhs"] .aura{display:none}
+.logo .me{display:none}
+
+html[data-ui="glass"]{
+  --bg:#060608; --ink:#f3f1ec; --ink-2:rgba(243,241,236,.68); --ink-3:rgba(243,241,236,.42); --line:rgba(243,241,236,.17); --accent:#f3f1ec;
+  --f-sans:"Geist",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-brand:var(--f-sans);
+  --f-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --f-serif:"Instrument Serif","Iowan Old Style","Times New Roman",serif;
+  --glass-fill:linear-gradient(140deg, rgba(243,241,236,.09), rgba(243,241,236,.02) 60%), rgba(10,10,14,.46);
+  --glass-shadow:0 1.2rem 3rem rgba(0,0,0,.34), inset 0 0 0 1px rgba(243,241,236,.17);
+}
+/* light + grain */
+html[data-ui="glass"] .bd-layer, html[data-ui="glass"] .bd-video{display:none !important}
+html[data-ui="glass"] .bd-shade{background:radial-gradient(90% 70% at 70% 60%, rgba(6,6,8,0), rgba(6,6,8,.5) 100%), linear-gradient(180deg, rgba(6,6,8,.5), rgba(6,6,8,.3) 45%, rgba(6,6,8,.66))}
+html[data-ui="glass"] .grain{inset:-50%; opacity:.1; mix-blend-mode:normal; animation:gr 1.2s steps(5) infinite; background-size:180px 180px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.4 0 0 0 -.3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* hairline glass */
+html[data-ui="glass"] .glass{-webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3)}
+html[data-ui="glass"] .glass::before{display:none}
+html[data-ui="glass"] .mono{font-size:.66rem; letter-spacing:.14em}
+html[data-ui="glass"] :focus-visible{outline:1.5px solid var(--ink); outline-offset:4px; border-radius:2px}
+/* nav */
+html[data-ui="glass"] .about-btn{background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding:.5rem .3rem; border-radius:0; font:400 14px/1 var(--f-sans); opacity:.8; position:relative}
+html[data-ui="glass"] .about-btn::after{content:""; position:absolute; left:.3rem; right:.3rem; bottom:.15rem; height:1px; background:currentColor; transform:scaleX(0); transform-origin:left; transition:transform .5s var(--ease)}
+html[data-ui="glass"] .about-btn:hover{scale:1; opacity:1}
+html[data-ui="glass"] .about-btn:hover::after{transform:scaleX(1)}
+html[data-ui="glass"] .nav-r{gap:1.1rem}
+/* row heads: thin and large, with a serif italic accent */
+html[data-ui="glass"] .row-head{align-items:flex-end; margin-bottom:.5rem}
+html[data-ui="glass"] .row-head h2{font-weight:100; font-size:clamp(2rem, 4.7vw, 4.4rem); line-height:.88; letter-spacing:-.06em}
+html[data-ui="glass"] .row-head h2 em{font:italic 400 1em/.88 var(--f-serif); letter-spacing:-.02em; color:var(--ink-3)}
+html[data-ui="glass"] .row-head .mono{margin-bottom:.5rem}
+html[data-ui="glass"] .stage{gap:clamp(2.4rem, 5vw, 4.5rem)}
+/* covers: square-edged, hairline ring, deep shadow; the others fade right down on hover */
+html[data-ui="glass"] .thumb{border-radius:1.15rem; box-shadow:0 0 0 1px rgba(255,255,255,.14), 0 2.6rem 5rem -1.6rem rgba(0,0,0,.75)}
+html[data-ui="glass"] .thumb::after{background:linear-gradient(180deg, rgba(0,0,0,.26), rgba(0,0,0,0) 24%, rgba(0,0,0,0) 76%, rgba(0,0,0,.3)); box-shadow:none}
+html[data-ui="glass"] .card:hover .thumb, html[data-ui="glass"] .card:focus-visible .thumb{transform:scale(1.03); box-shadow:0 0 0 1px rgba(255,255,255,.3), 0 3rem 5.5rem -1.6rem rgba(0,0,0,.8)}
+html[data-ui="glass"] .track:has(.card:hover) .card:not(:hover) .thumb, html[data-ui="glass"] .track:has(.card:focus-visible) .card:not(:focus-visible) .thumb{opacity:.28; filter:saturate(.5)}
+html[data-ui="glass"] .meta{padding-top:1rem}
+html[data-ui="glass"] .meta .t{font-weight:300; font-size:1.25rem; letter-spacing:-.03em; line-height:1.1}
+html[data-ui="glass"] .meta .s{font:italic 400 1.2rem/1.1 var(--f-serif); color:var(--ink-2); margin-top:.2rem}
+html[data-ui="glass"] .meta .k{color:var(--ink-3); margin-top:.65rem}
+html[data-ui="glass"] .open{font-weight:400; border-radius:99rem}
+html[data-ui="glass"] .arrow{box-shadow:none}
+/* featured */
+html[data-ui="glass"] .feat-info{max-width:44rem}
+html[data-ui="glass"] .feat-t{font-weight:200; font-size:clamp(2.4rem, 5vw, 4.8rem); line-height:.94; letter-spacing:-.055em}
+html[data-ui="glass"] .feat-s{font:italic 400 clamp(1.4rem, 2.3vw, 2.1rem)/1.05 var(--f-serif); color:var(--ink-2); margin-top:.8rem}
+html[data-ui="glass"] .feat-k{margin-top:1.3rem}
+/* buttons: pill with a hairline; the primary one is solid ink */
+html[data-ui="glass"] .btn{font-weight:400; border:1px solid var(--line); background:rgba(243,241,236,.05); color:var(--ink); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); transition:background .3s, color .3s, border-color .3s, scale .3s var(--ease)}
+html[data-ui="glass"] .btn:hover{border-color:var(--ink)}
+html[data-ui="glass"] .btn.primary{background:var(--ink); color:#060608; border-color:var(--ink)}
+html[data-ui="glass"] .btn.primary:hover{background:#fff}
+html[data-ui="glass"] .btn.ghost:hover{background:var(--ink); color:#060608}
+/* footer */
+html[data-ui="glass"] .foot{color:var(--ink-2); border-top:1px solid var(--line); margin-top:1rem; padding-top:1.3rem}
+html[data-ui="glass"] .foot a, html[data-ui="glass"] .foot button{text-decoration:none; border-bottom:1px solid rgba(243,241,236,.34); padding-bottom:2px}
+html[data-ui="glass"] .foot a:hover, html[data-ui="glass"] .foot button:hover{border-bottom-color:var(--ink); color:var(--ink)}
+/* project sheet */
+html[data-ui="glass"] .overlay-bg{background:rgba(4,4,6,.5); -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2)}
+html[data-ui="glass"] .sheet{border-radius:2.1rem; background:linear-gradient(rgba(243,241,236,.05), rgba(243,241,236,.01)), rgba(8,8,11,.74); -webkit-backdrop-filter:blur(26px) saturate(1.3); backdrop-filter:blur(26px) saturate(1.3)}
+html[data-ui="glass"] .hero::after{background:linear-gradient(180deg, rgba(6,6,8,0) 36%, rgba(6,6,8,.92) 100%)}
+html[data-ui="glass"] .hero{background:#0b0b0e}
+html[data-ui="glass"] .title{font-weight:200; font-size:clamp(2.4rem, 6.4vw, 5.6rem); line-height:.92; letter-spacing:-.058em}
+html[data-ui="glass"] .sub{font:italic 400 clamp(1.3rem, 2.5vw, 2.1rem)/1.05 var(--f-serif); color:var(--ink-2); margin-top:.7rem}
+html[data-ui="glass"] .tag{background:none; border-color:var(--line); color:var(--ink-2)}
+html[data-ui="glass"] .note{font:italic 400 1.15rem/1.2 var(--f-serif); color:var(--ink-2)}
+html[data-ui="glass"] .credits dd{font-weight:300; letter-spacing:-.012em}
+html[data-ui="glass"] .shot{border-radius:1rem; background:#0b0b0e; box-shadow:0 0 0 1px rgba(243,241,236,.12)}
+html[data-ui="glass"] .mini .thumb{border-radius:.9rem}
+html[data-ui="glass"] .mini span.t{font-weight:300; letter-spacing:-.02em; font-size:.98rem}
+html[data-ui="glass"] .vbox{background:rgba(4,4,6,.93)}
+html[data-ui="glass"] .vbox img, html[data-ui="glass"] .vbox video{border-radius:1rem}
+html[data-ui="glass"] .close{box-shadow:inset 0 0 0 1px rgba(243,241,236,.3)}
+/* About */
+.ab-name{display:none}
+html[data-ui="glass"] .sheet.about{width:min(44rem, 100%); background:linear-gradient(rgba(243,241,236,.04), rgba(243,241,236,.01)), rgba(8,8,11,.88)}
+html[data-ui="glass"] .about-in{padding:3rem 2.6rem 2.8rem}
+html[data-ui="glass"] .ab-name{display:none; margin:0 0 .5rem; font:100 clamp(3rem, 12vw, 6.6rem)/.86 var(--f-sans); letter-spacing:-.04em; text-transform:uppercase}
+html[data-ui="glass"] .about-in .lockup{--lk:clamp(2.6rem, 9vw, 4rem)}
+html[data-ui="glass"] .role{margin:.9rem 0 2rem; color:var(--ink-2)}
+html[data-ui="glass"] .txt p{font-weight:300; font-size:clamp(1.1rem, 2.1vw, 1.5rem); line-height:1.28; letter-spacing:-.022em; margin-bottom:1.15rem; color:var(--ink); text-shadow:0 0 .8rem rgba(0,0,0,.35)}
+html[data-ui="glass"] .txt a{font-family:var(--f-serif); font-style:italic; font-weight:400; font-size:1.12em; letter-spacing:0; text-decoration-thickness:.04em; text-underline-offset:.12em}
+html[data-ui="glass"] .txt a:hover{color:var(--ink-2)}
+/* message bubble */
+html[data-ui="glass"] .pop{border-radius:1.2rem; background:linear-gradient(140deg, rgba(243,241,236,.09), rgba(243,241,236,.02)), rgba(10,10,14,.5); -webkit-backdrop-filter:blur(22px) saturate(1.4); backdrop-filter:blur(22px) saturate(1.4);
+  box-shadow:0 1rem 2.6rem rgba(0,0,0,.3), inset 0 0 0 1px rgba(243,241,236,.18); font-weight:300; text-shadow:none}
+html[data-ui="glass"] .pop.min{border-radius:99rem}
+html[data-ui="glass"] .pop a:hover{color:var(--ink-2)}
+
+@media (max-width:760px){
+  html[data-ui="glass"] .row-head h2{font-size:clamp(1.8rem, 8.2vw, 2.9rem); white-space:nowrap}
+  html[data-ui="glass"] .row-head .mono{white-space:nowrap}
+  html[data-ui="glass"] .about-in{padding:2.6rem 1.5rem 2rem}
+}
+/* positions swapped: the grid button sits next to About, the old TV switch is the round button at the bottom right */
+.nav-r .ui-switch{width:2.55rem; height:2.55rem; opacity:.8}
+.nav-r .ui-switch:hover, .nav-r .ui-switch:focus-visible{opacity:1}
+html[data-ui="vhs"] .nav-r{align-items:stretch}
+html[data-ui="vhs"] .nav-r .ui-switch{height:auto !important; width:2.875rem !important; align-self:stretch; opacity:1}
+html[data-ui="vhs"] .nav-r .ui-switch svg{width:46%; height:46%}
+.ui-fab .fab-main{width:3.1rem; height:3.1rem; opacity:.9}
+@media (max-width:760px){ .nav-r .ui-switch{width:2.4rem; height:2.4rem} .ui-fab .fab-main{width:3.6rem; height:3.6rem} }
+
+/* ===== TEMPERED glass is now the glass interface: more transparent and blurrier, cold green edge, diagonal sheen ===== */
+html[data-ui="glass"]{--line:rgba(170,240,215,.22)}
+html[data-ui="glass"] .glass:not(.about-btn), html[data-ui="glass"] .pop{
+  background:linear-gradient(115deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.12) 45%, rgba(255,255,255,0) 56%), rgba(7,13,12,.34);
+  -webkit-backdrop-filter:blur(22px) saturate(1.35); backdrop-filter:blur(22px) saturate(1.35);
+  box-shadow:0 1.4rem 3rem rgba(0,0,0,.42), inset 0 0 0 1px rgba(170,240,215,.32), inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 1rem rgba(120,230,190,.12)}
+html[data-ui="glass"] .sheet, html[data-ui="glass"] .sheet.about{
+  border-radius:2.6rem;
+  background:linear-gradient(115deg, rgba(255,255,255,0) 28%, rgba(255,255,255,.06) 40%, rgba(255,255,255,0) 52%), rgba(6,12,11,.58);
+  -webkit-backdrop-filter:blur(30px) saturate(1.3); backdrop-filter:blur(30px) saturate(1.3);
+  box-shadow:0 2rem 5rem rgba(0,0,0,.55), inset 0 0 0 1px rgba(170,240,215,.3), inset 0 1px 0 rgba(255,255,255,.38)}
+html[data-ui="glass"] .overlay-bg{-webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2)}
+html[data-ui="glass"] .thumb{border-radius:.55rem; box-shadow:0 0 0 1px rgba(170,240,215,.3), 0 2.4rem 4.5rem -1.6rem rgba(0,0,0,.8)}
+html[data-ui="glass"] .shot{border-radius:.5rem; box-shadow:0 0 0 1px rgba(170,240,215,.22)}
+html[data-ui="glass"] .mini .thumb{border-radius:.5rem}
+html[data-ui="glass"] .pop{border-radius:.8rem}
+html[data-ui="glass"] .pop.min{border-radius:99rem}
+html[data-ui="glass"] .vbox img, html[data-ui="glass"] .vbox video{border-radius:.5rem}
+html[data-ui="glass"] .btn{border-color:rgba(170,240,215,.3)}
+/* rounder corners on every window */
+html[data-ui="glass"] .sheet, html[data-ui="glass"] .sheet.about{border-radius:clamp(2rem, 5vw, 3.4rem)}
+html[data-ui="glass"] .thumb{border-radius:1.4rem}
+html[data-ui="glass"] .shot{border-radius:1.3rem}
+html[data-ui="glass"] .mini .thumb{border-radius:1.2rem}
+html[data-ui="glass"] .pop{border-radius:1.7rem}
+html[data-ui="glass"] .pop.min{border-radius:99rem}
+html[data-ui="glass"] .vbox img, html[data-ui="glass"] .vbox video{border-radius:1.6rem}
+.who-tile, .who-tile-add{border-radius:2.2rem}
+
+/* ===== profile picker (first visit only) ===== */
+.who{display:none}
+html.who-on{overflow:hidden}
+html.who-on .who{display:grid; position:fixed; inset:0; z-index:400; place-items:center; padding:1.5rem;
+  background:radial-gradient(70% 60% at 50% 45%, rgba(10,22,20,.5), rgba(3,6,6,.82)), rgba(3,6,6,.5);
+  -webkit-backdrop-filter:blur(26px) saturate(1.3); backdrop-filter:blur(26px) saturate(1.3);
+  opacity:0; animation:whoin .9s .15s var(--ease) forwards}
+.who[hidden]{display:none !important}
+@keyframes whoin{to{opacity:1}}
+.who.out{animation:none; opacity:0; transition:opacity .55s var(--ease), transform .55s var(--ease); transform:scale(1.04); pointer-events:none}
+.who-in{display:flex; flex-direction:column; align-items:center; text-align:center; gap:clamp(1.6rem, 5vh, 3rem)}
+.who-in h1{font:200 clamp(2.2rem, 6vw, 4.2rem)/1 var(--f-sans); letter-spacing:-.05em; color:var(--ink)}
+.who-row{display:flex; gap:clamp(1.2rem, 3.4vw, 2.6rem); align-items:flex-start; justify-content:center}
+.who-p{display:flex; flex-direction:column; align-items:center; gap:.9rem; color:var(--ink-3); transition:color .3s}
+.who-tile{display:grid; place-items:center; width:clamp(7.4rem, 15vw, 11rem); aspect-ratio:1; border-radius:1.5rem; color:var(--ink);
+  transition:transform .4s var(--ease), box-shadow .4s}
+.who-tile svg{width:58%; height:58%; display:block}
+.who-p:hover .who-tile, .who-p:focus-visible .who-tile{transform:scale(1.07); box-shadow:0 0 0 2px var(--ink), 0 2rem 4rem rgba(0,0,0,.5)}
+.who-p:hover, .who-p:focus-visible{color:var(--ink)}
+.who-p:active .who-tile{transform:scale(.97)}
+#who-guest{color:var(--ink-2)}
+.who-tile-add{border:1.5px dashed rgba(170,240,215,.38); border-radius:1.5rem; background:rgba(255,255,255,.03); color:var(--ink-2)}
+.who-tile-add svg{width:34%; height:34%}
+.who-n{font:300 1.05rem/1 var(--f-sans); letter-spacing:-.01em}
+.who-joke{min-height:1.3em; max-width:30rem; color:var(--ink-2); font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; opacity:0; transition:opacity .4s}
+.who-joke.show{opacity:1}
+.who-add.shake .who-tile{animation:whoshake .45s}
+@keyframes whoshake{20%{transform:translateX(-7px)} 45%{transform:translateX(6px)} 70%{transform:translateX(-3px)} 100%{transform:none}}
+@media (max-width:760px){ .who-n{font-size:.95rem} }
+@media (prefers-reduced-motion:reduce){ html.who-on .who{animation:none; opacity:1} }
+
+/* touch screens: no sticky :hover dimming; the card most in view in the topmost row is the lit one, the others in that row are dimmed */
+@media (hover:none){
+  html[data-ui] .card:hover .thumb, html[data-ui] .card:focus-visible .thumb{transform:none !important}
+  html[data-ui] .track:has(.card:hover) .card:not(:hover) .thumb, html[data-ui] .track:has(.card:focus-visible) .card:not(:focus-visible) .thumb,
+  html[data-ui] .grid:has(.card:hover) .card:not(:hover) .thumb, html[data-ui] .grid:has(.card:focus-visible) .card:not(:focus-visible) .thumb{opacity:1 !important; filter:none !important}
+  html[data-ui] .track:has(.card.hl) .card:not(.hl) .thumb{opacity:.5 !important; filter:none !important}
+  html[data-ui] .track .thumb{transition:opacity .7s ease !important}
+  .thumb video{transition-duration:.25s}
+}
+
+/* ==========================================================================
+   NX: Netflix-style hover (desktop, mouse only, glass interface).
+   After a short pause the whole card (cover + info panel) grows ~1.35x as one piece over its neighbours; every other
+   cover on the page goes dim. To go back to the previous hover: set NX_ON to false in the script (or delete that line).
+   ========================================================================== */
+.nx-p{display:none}
+html.nx[data-ui="glass"] .track{padding-top:4.5rem; padding-bottom:6.4rem; margin-top:-4.5rem; margin-bottom:-6.4rem}
+html.nx[data-ui="glass"] .track .card{position:relative; transform-origin:var(--ox, 50%) calc(var(--card-w) * .5625 / 2); transition:transform .32s var(--ease)}
+html.nx[data-ui="glass"] .track .card.nx-on{transform:scale(1.35)}
+html.nx[data-ui="glass"] .track .thumb{transition:box-shadow .32s var(--ease), opacity .28s ease, filter .28s ease}
+html.nx[data-ui="glass"] .track .card:hover .thumb, html.nx[data-ui="glass"] .track .card:focus-visible .thumb{transform:none; box-shadow:0 0 0 1px rgba(255,255,255,.14), 0 2.6rem 5rem -1.6rem rgba(0,0,0,.75)}
+html.nx[data-ui="glass"] .track:has(.card:hover) .card:not(:hover) .thumb, html.nx[data-ui="glass"] .track:has(.card:focus-visible) .card:not(:focus-visible) .thumb{opacity:1; filter:none}
+html.nx[data-ui="glass"] .track .open{display:none}
+html.nx[data-ui="glass"] .track li:has(.card.nx-on){position:relative; z-index:6}
+html.nx[data-ui="glass"] .track .card.nx-on .thumb{position:relative; z-index:4; opacity:1; filter:none; box-shadow:0 0 0 1px rgba(255,255,255,.3), 0 1.6rem 3rem -1rem rgba(0,0,0,.8)}
+/* while a card is open, every other cover on the page (all sections) goes dim */
+html.nx[data-ui="glass"]:has(.card.nx-on) .card:not(.nx-on) .thumb{opacity:.28 !important; filter:saturate(.5) !important}
+html.nx[data-ui="glass"] .track .card.nx-on .meta{opacity:0; transition:opacity .2s ease}
+/* the info panel is part of the card, so it grows with it: same box, same transform, same moment */
+html.nx[data-ui="glass"] .track .nx-p{display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:.65rem; position:absolute; z-index:3; left:0; right:0;
+  top:calc(var(--card-w) * .5625 - 1.2rem); padding:1.9rem .9rem .8rem; text-align:left; border-radius:0 0 .85rem .85rem; background:rgba(12,12,16,.97);
+  box-shadow:0 0 0 .75px rgba(243,241,236,.18); opacity:0; pointer-events:none; transition:opacity .15s ease}
+html.nx[data-ui="glass"] .track .card.nx-on .nx-p{opacity:1; pointer-events:auto; transition:opacity .22s ease .04s}
+html.nx[data-ui="glass"] .nx-go{display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:var(--ink); color:#0a0a0d}
+html.nx[data-ui="glass"] .nx-go svg{width:.74rem; height:.74rem}
+html.nx[data-ui="glass"] .nx-tx{display:block; min-width:0}
+html.nx[data-ui="glass"] .nx-t{display:block; font-weight:300; font-size:.9rem; letter-spacing:-.03em; line-height:1.1; color:var(--ink)}
+html.nx[data-ui="glass"] .nx-s{display:block; margin-top:.15rem; font:italic 400 .82rem/1.1 var(--f-serif); color:var(--ink-2)}
+html.nx[data-ui="glass"] .nx-k{display:block; margin-top:.35rem; font-size:.5rem; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+html.locked .nx-p{display:none !important}
+
+.track-wrap.no-arrows .arrow{display:none !important}
+.row.extra .row-head h2 em{font-style:italic}
+.row.extra .row-head h2{min-width:0}
+.row.extra .row-head .mono{flex:none; white-space:nowrap}
+@media (max-width:760px){
+  html[data-ui="glass"] .row.extra .row-head h2{white-space:normal; font-size:clamp(1.55rem, 7vw, 2.3rem); line-height:.95}
+  html[data-ui="glass"] .row.extra .row-head{align-items:flex-end}
+}
+
+html[data-ui="glass"] .about-btn[aria-pressed="true"]::after{transform:scaleX(1)}
+html[data-ui="glass"] .about-btn[aria-pressed="true"]{opacity:1}
+.foot{padding-right:var(--bleed) !important}
+@media (max-width:760px){ .foot{padding-bottom:calc(1.4rem + env(safe-area-inset-bottom, 0px)) !important} }
+html.nx[data-ui="glass"] .track .nx-p{
+  background:linear-gradient(140deg, rgba(243,241,236,.14), rgba(243,241,236,.025) 52%), rgba(8,10,18,.6);
+  -webkit-backdrop-filter:blur(20px) saturate(1.7) brightness(.9); backdrop-filter:blur(20px) saturate(1.7) brightness(.9);
+  box-shadow:0 0 0 .75px rgba(243,241,236,.22), inset 0 .75px 0 rgba(255,255,255,.28), inset 0 0 1.4rem rgba(255,255,255,.04)}
+/* the entrance animation used to keep every card in its own "backdrop root", so the glass could not blur its neighbours; the end state is the same without it */
+html.nx .card-in{animation-fill-mode:backwards}
+/* labels of the neighbours in the same row fade out while a card is open, so nothing shows through the glass */
+html.nx[data-ui="glass"] .track .meta{transition:opacity .3s ease}
+html.nx[data-ui="glass"] .track:has(.card.nx-on) .card:not(.nx-on) .meta{opacity:0; transition:opacity .2s ease}
+
+/* categories (TVC, OOH ...) are not shown under the covers on the home; they live in the hover panel and in the project page */
+.track .meta .k{display:none}
+/* typed "Featured" title */
+#h-featured{display:flex; align-items:flex-end; min-width:0}
+#h-featured .tw{white-space:nowrap}
+#h-featured .tw-m{position:absolute; left:0; top:0; visibility:hidden; pointer-events:none; white-space:nowrap}
+#h-featured .caret{flex:none; width:.05em; height:.74em; margin:0 0 .07em .1em; background:currentColor; opacity:.8}
+#h-featured .caret.idle{animation:blink 1.05s steps(1) infinite}
+#h-featured .emo{font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif; font-style:normal; font-weight:300; letter-spacing:0}
+/* "All titles": centered, at the end of the main section */
+.all-cta{display:flex; justify-content:center; padding:.4rem var(--bleed) 1rem}
+.all-btn{font:300 clamp(1.45rem, 2.3vw, 2.1rem)/1.1 "Inter Tight","Helvetica Neue",Arial,sans-serif; letter-spacing:-.025em; color:var(--ink); padding:.55rem .9rem; position:relative; opacity:.82; transition:opacity .3s}
+.all-btn em{font:italic 400 1.04em/1 "Instrument Serif","Iowan Old Style",serif; letter-spacing:-.01em; color:var(--ink-2)}
+.all-btn::after{content:""; position:absolute; left:.9rem; right:.9rem; bottom:.3rem; height:1px; background:currentColor; transform:scaleX(0); transform-origin:center; transition:transform .5s var(--ease)}
+.all-btn:hover, .all-btn:focus-visible{opacity:1}
+.all-btn:hover::after, .all-btn:focus-visible::after{transform:scaleX(1)}
+html[data-view="grid"] .all-cta{display:none}
+
+/* "More": the extra rows stay hidden until the visitor asks for them */
+html:not(.more-open) .row.extra{display:none}
+html.more-open .more-cta, html[data-view="grid"] .more-cta{display:none}
+@media (prefers-reduced-motion:no-preference){ html.more-open .row.extra{animation:moreIn .7s var(--ease) both} html.more-open #speed{animation-delay:.08s} html.more-open #watts{animation-delay:.16s} html.more-open #food{animation-delay:.24s} }
+@keyframes moreIn{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+.row.extra h2:focus{outline:none}
+.all-cta{position:relative; z-index:8; align-items:baseline; gap:clamp(1.4rem,3vw,2.6rem)}
+.less-btn{font:300 clamp(1rem,1.35vw,1.2rem)/1.1 "Inter Tight","Helvetica Neue",Arial,sans-serif; letter-spacing:-.01em; color:var(--ink-2); opacity:.55; padding:.55rem .6rem; transition:opacity .3s, color .3s}
+.less-btn:hover, .less-btn:focus-visible{opacity:1; color:var(--ink)}
+/* the bottom "All titles" is gone (it lives in the top nav); delete this rule to bring it back next to Less */
+
+
+.gallery + .sheet-body{border-top:.06rem solid var(--line)}
+
+/* mobile fix: long titles wrap inside their column; nothing may widen the page */
+@media (max-width:760px){
+  .nb{white-space:normal; overflow-wrap:anywhere}
+  .meta .t, .meta .s{overflow-wrap:anywhere; hyphens:auto; min-width:0}
+  html, body{max-width:100%; overflow-x:clip}
+  .stage{min-width:0; max-width:100%}
+}
+
+/* titles always wrap inside their box, at any width */
+.title .nb, .feat-t .nb, .meta .t .nb, .sub .nb, .feat-s .nb{white-space:normal; overflow-wrap:anywhere}
+
+@media (max-width:760px){ html[data-ui="glass"] .foot{padding-bottom:calc(4.8rem + env(safe-area-inset-bottom, 0px))} }
+</style>
+
+<div class="bd" aria-hidden="true"><div class="bd-layer" id="bdA"></div><div class="bd-layer" id="bdB"></div><div class="aura" id="aura"><div class="al"></div><div class="al"></div></div><div class="bd-shade"></div></div>
+<div class="grain" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><clipPath id="bow" clipPathUnits="objectBoundingBox"><path d="M0.0248,0.0829 L0.0277,0.0674 L0.0333,0.0522 L0.0422,0.0382 L0.0554,0.0284 L0.0707,0.0261 L0.0862,0.0244 L0.1018,0.0228 L0.1176,0.0213 L0.1335,0.0197 L0.1496,0.0183 L0.1658,0.0168 L0.1821,0.0154 L0.1986,0.0141 L0.2151,0.0128 L0.2319,0.0116 L0.2487,0.0105 L0.2656,0.0094 L0.2827,0.0084 L0.2998,0.0074 L0.3171,0.0065 L0.3344,0.0057 L0.3518,0.0050 L0.3693,0.0043 L0.3868,0.0037 L0.4045,0.0032 L0.4221,0.0028 L0.4398,0.0025 L0.4575,0.0022 L0.4753,0.0021 L0.4930,0.0020 L0.5108,0.0020 L0.5286,0.0021 L0.5463,0.0023 L0.5640,0.0026 L0.5817,0.0029 L0.5993,0.0033 L0.6169,0.0039 L0.6345,0.0044 L0.6519,0.0051 L0.6693,0.0059 L0.6867,0.0067 L0.7039,0.0076 L0.7210,0.0086 L0.7380,0.0096 L0.7550,0.0107 L0.7718,0.0119 L0.7884,0.0131 L0.8050,0.0144 L0.8214,0.0157 L0.8377,0.0171 L0.8539,0.0186 L0.8699,0.0201 L0.8858,0.0216 L0.9015,0.0232 L0.9171,0.0248 L0.9326,0.0264 L0.9478,0.0298 L0.9601,0.0410 L0.9682,0.0554 L0.9732,0.0707 L0.9756,0.0862 L0.9772,0.1018 L0.9787,0.1176 L0.9803,0.1335 L0.9817,0.1496 L0.9832,0.1658 L0.9846,0.1821 L0.9859,0.1986 L0.9872,0.2151 L0.9884,0.2319 L0.9895,0.2487 L0.9906,0.2656 L0.9916,0.2827 L0.9926,0.2998 L0.9935,0.3171 L0.9943,0.3344 L0.9950,0.3518 L0.9957,0.3693 L0.9963,0.3868 L0.9968,0.4045 L0.9972,0.4221 L0.9975,0.4398 L0.9978,0.4575 L0.9979,0.4753 L0.9980,0.4930 L0.9980,0.5108 L0.9979,0.5286 L0.9977,0.5463 L0.9974,0.5640 L0.9971,0.5817 L0.9967,0.5993 L0.9961,0.6169 L0.9956,0.6345 L0.9949,0.6519 L0.9941,0.6693 L0.9933,0.6867 L0.9924,0.7039 L0.9914,0.7210 L0.9904,0.7380 L0.9893,0.7550 L0.9881,0.7718 L0.9869,0.7884 L0.9856,0.8050 L0.9843,0.8214 L0.9829,0.8377 L0.9814,0.8539 L0.9799,0.8699 L0.9784,0.8858 L0.9768,0.9015 L0.9752,0.9171 L0.9723,0.9326 L0.9667,0.9478 L0.9578,0.9618 L0.9446,0.9716 L0.9293,0.9739 L0.9138,0.9756 L0.8982,0.9772 L0.8824,0.9787 L0.8665,0.9803 L0.8504,0.9817 L0.8342,0.9832 L0.8179,0.9846 L0.8014,0.9859 L0.7849,0.9872 L0.7681,0.9884 L0.7513,0.9895 L0.7344,0.9906 L0.7173,0.9916 L0.7002,0.9926 L0.6829,0.9935 L0.6656,0.9943 L0.6482,0.9950 L0.6307,0.9957 L0.6132,0.9963 L0.5955,0.9968 L0.5779,0.9972 L0.5602,0.9975 L0.5425,0.9978 L0.5247,0.9979 L0.5070,0.9980 L0.4892,0.9980 L0.4714,0.9979 L0.4537,0.9977 L0.4360,0.9974 L0.4183,0.9971 L0.4007,0.9967 L0.3831,0.9961 L0.3655,0.9956 L0.3481,0.9949 L0.3307,0.9941 L0.3133,0.9933 L0.2961,0.9924 L0.2790,0.9914 L0.2620,0.9904 L0.2450,0.9893 L0.2282,0.9881 L0.2116,0.9869 L0.1950,0.9856 L0.1786,0.9843 L0.1623,0.9829 L0.1461,0.9814 L0.1301,0.9799 L0.1142,0.9784 L0.0985,0.9768 L0.0829,0.9752 L0.0674,0.9736 L0.0522,0.9702 L0.0399,0.9590 L0.0318,0.9446 L0.0268,0.9293 L0.0244,0.9138 L0.0228,0.8982 L0.0213,0.8824 L0.0197,0.8665 L0.0183,0.8504 L0.0168,0.8342 L0.0154,0.8179 L0.0141,0.8014 L0.0128,0.7849 L0.0116,0.7681 L0.0105,0.7513 L0.0094,0.7344 L0.0084,0.7173 L0.0074,0.7002 L0.0065,0.6829 L0.0057,0.6656 L0.0050,0.6482 L0.0043,0.6307 L0.0037,0.6132 L0.0032,0.5955 L0.0028,0.5779 L0.0025,0.5602 L0.0022,0.5425 L0.0021,0.5247 L0.0020,0.5070 L0.0020,0.4892 L0.0021,0.4714 L0.0023,0.4537 L0.0026,0.4360 L0.0029,0.4183 L0.0033,0.4007 L0.0039,0.3831 L0.0044,0.3655 L0.0051,0.3481 L0.0059,0.3307 L0.0067,0.3133 L0.0076,0.2961 L0.0086,0.2790 L0.0096,0.2620 L0.0107,0.2450 L0.0119,0.2282 L0.0131,0.2116 L0.0144,0.1950 L0.0157,0.1786 L0.0171,0.1623 L0.0186,0.1461 L0.0201,0.1301 L0.0216,0.1142 L0.0232,0.0985Z"/></clipPath></defs></svg>
+
+<header class="nav">
+  <button class="logo" id="logo" aria-label="William Galeone, back to top"><span class="me">William Galeone</span><span class="lockup"><span class="w"><img src="assets/title-william.gif" alt="William"></span><b>Galeone</b></span></button>
+  <div class="nav-r">
+    <button class="about-btn glass" type="button" id="view-btn" aria-pressed="false" aria-label="Show all titles in a grid">All titles</button>
+    <button class="about-btn glass" type="button" data-about>About</button>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<footer class="foot">
+  <div class="where"><span>Art Director, Milan, Italy</span><span class="mono" id="clock"></span></div>
+  <nav aria-label="Contact">
+    <button type="button" data-about>Email</button>
+    <a href="https://www.instagram.com/glnwilliam/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.behance.net/williqm" target="_blank" rel="noopener">Behance</a>
+    <a href="https://www.linkedin.com/in/william-galeone-67a36526a/" target="_blank" rel="noopener">LinkedIn</a>
+  </nav>
+</footer>
+
+<div class="vbox" id="vbox" hidden role="dialog" aria-modal="true" aria-label="Gallery viewer">
+  <button class="close glass" type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  <button class="vnav prev glass" type="button" aria-label="Previous"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.500 4.500 7 10l5.500 5.500"/></svg></button>
+  <button class="vnav next glass" type="button" aria-label="Next"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 4.500 13 10l-5.500 5.500"/></svg></button>
+  <img alt="" draggable="false"><video playsinline preload="none"></video>
+</div>
+
+<aside class="pop" id="pop" hidden aria-label="Message from W">
+  <div class="ph"><span class="pl mono">W · now</span>
+    <span class="pc-w">
+      <button class="pc pc-min" type="button" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 6h7"/></svg></button>
+      <button class="pc pc-open" type="button" aria-label="Open About" title="Open"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h3v3M10 2 6 6M5 3H3a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V7"/></svg></button>
+      <button class="pc pc-x" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7"/></svg></button>
+    </span></div>
+  <div class="pb">
+    <p>What are you doing here?<br>Snooping around?</p>
+    <p>Maybe you wanna offer me a job?<br>A dinner? Coffee?<br>We could even go for a walk, if you’re up for it ;)</p>
+    <p><a href="mailto:williamgaleone@icloud.com">You can reach me here</a> btw</p>
+    <p>Take care,<br>W</p>
+  </div>
+</aside>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-bg" id="overlayBg"></div>
+  <div class="win" id="win">
+    <svg class="win-halo" aria-hidden="true"><path/></svg>
+    <div class="overlay-scroll" id="overlayScroll"><article class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></article></div>
+    <svg class="win-rim" aria-hidden="true"><path/></svg>
+  </div>
+  <button class="scroll-hint" id="scrollHint" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5 10 13l5.500-5.500"/></svg></button>
+</div>
+
+<div class="crt" aria-hidden="true"><div class="crt-scan"></div><div class="crt-roll"></div><div class="crt-noise"></div><div class="crt-tear"></div><div class="crt-head"></div><div class="crt-vig"></div></div>
+<div class="tune" aria-hidden="true"></div>
+
+
+<div class="who" id="who" role="dialog" aria-modal="true" aria-labelledby="who-t" hidden>
+  <div class="who-in">
+    <h1 id="who-t">Who’s watching?</h1>
+    <div class="who-row">
+      <button type="button" class="who-p" id="who-guest">
+        <span class="who-tile glass"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 33c4-4 11-5 16-2" /><ellipse cx="35" cy="45" rx="3.4" ry="5" fill="currentColor" stroke="none"/><ellipse cx="65" cy="45" rx="3.4" ry="5" fill="currentColor" stroke="none"/><path d="M57 36c4-2 10-2 14 1"/><path d="M30 66c9 11 25 12 38 1" /><path d="M68 67l5-4"/></svg></span>
+        <span class="who-n">Guest</span>
+      </button>
+      <button type="button" class="who-p who-add" id="who-add" aria-describedby="who-joke">
+        <span class="who-tile who-tile-add" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="who-n">Add profile</span>
+      </button>
+    </div>
+    <p class="who-joke mono" id="who-joke" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   CONTENT: edit here
+   ========================================================================== */
+const LINKS = { email:'williamgaleone@icloud.com' };
+const IMG = 'assets/projects/';
+const GROUPS = [
+  { id:'selected-works', title:'Selected Works', h:'Selected <em>works</em>' },
+  { id:'other-stuff',    title:'Other cool stuff', h:'Other <em>cool</em> stuff' }
+];
+const PROJECTS = [
+  { id:'liffo', group:'selected-works', title:'Just the WOW\nside of cooking. | Liffo', tags:['TVC'], trailer:'assets/trailers/liffo.mp4',
+    gallery:['assets/gallery/liffo-01.jpg','play:assets/gallery/liffo-v1.mp4','assets/gallery/liffo-02.jpg','assets/gallery/liffo-03.jpg','assets/gallery/liffo-04.jpg','play:assets/gallery/liffo-v2.mp4','play:assets/gallery/liffo-v3.mp4','assets/gallery/liffo-05.jpg','assets/gallery/liffo-06.jpg','assets/gallery/liffo-07.jpg','play:assets/gallery/liffo-v4.mp4','assets/gallery/liffo-08.jpg','assets/gallery/liffo-09.mp4','assets/gallery/liffo-10.mp4'],
+    behance:'https://www.behance.net/gallery/223356725/LIFFO-LAUNCH-CAMPAIGN',
+    credits:['Agency: superhumans','Creative Director: Cecilia Moro','Senior Copywriter: Albertina Coacci','Copywriter: Martina Fagioli',
+      'Art Director: William Galeone','Group Account Director: Federica Rotondo','Account: Rosy de Maio','Head of Production: Riccardo Cacace',
+      'Producer: Laura Celso','','Production House: Think Cattleya','Director: Francesco Quadrelli','Producer: Irene Monreale','Project Manager: Andrea Stabilini'] },
+  { id:'vivi', group:'selected-works', title:'VIVI Meglio | VIVI Energia', tags:['TVC','OOH','Radio','Print'], trailer:'assets/trailers/vivi.mp4', featVideo:'assets/trailers/vivi-mappamondo2.mp4', featPoster:'assets/projects/vivi-mappamondo2.jpg', featAnim:'assets/trailers/vivi-mappamondo2.webp',
+    gallery:['assets/gallery/vivi-01.jpg','assets/gallery/vivi-loop-11.mp4','play:assets/gallery/vivi-v2.mp4','assets/gallery/vivi-loop-04.mp4','assets/gallery/vivi-08.jpg','assets/gallery/vivi-06.jpg','assets/gallery/vivi-loop-09.mp4','play:assets/gallery/vivi-v1.mp4','assets/gallery/vivi-05.jpg','assets/gallery/vivi-10.jpg','assets/gallery/vivi-loop-14.mp4','assets/gallery/vivi-03.jpg','play:assets/gallery/vivi-v3.mp4','assets/gallery/vivi-loop-02.mp4','assets/gallery/vivi-07.jpg'], mgrid:true, rows:[[0,1],[2],[3,4],[5,6],[7],[8,9],[10,11],[12],[13,14]], ratios:[1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778,1.7778],
+    behance:'https://www.behance.net/gallery/259403943/VIVI-Meglio-VIVI-Energia',
+    credits:['Agency: BBDO Italy','Client: VIVI Energia','Executive Creative Director: Daniele Dionisi','Creative Directors: Francesco Caruso, Silvia Savoia','Copywriter: Massimiliano Rossi Mandatori','Art Director: William Galeone','Client Service Director: Valentina Munafó','Senior Account Executive: Edoardo Verea','Producer: Vittoria Citerni di Siena','','Production House: BlackBall','Head of Production: Federico Salvi','Producer: Alice di Girolamo','Director: Ermanno Menini','DOP: Alessandro Tempestini','Color Correction: Tales Studio'] },
+  { id:'poste', group:'selected-works', title:'Il Viaggio dei Giochi | Poste Italiane', tags:['Print'], trailer:'assets/trailers/poste.mp4',
+    hero:'assets/gallery/poste-hero.jpg', gallery:['assets/gallery/poste-01.jpg','assets/gallery/poste-02.jpg','assets/gallery/poste-03.jpg'],
+    behance:'https://www.behance.net/gallery/220831317/Poste-Italiane-Milano-Cortina-Olympics-2026',
+    credits:['Agency: superhumans','Executive Creative Directors: Francesco Taddeucci, Luca Albanese','Creative Direction: Federico Angelieri, Alice Scornajenghi',
+      'Senior Copywriter: Rocco de Stefano','Art Direction: Claudia Catacchini, William Galeone'] },
+  { id:'oreo', group:'selected-works', title:'New Oreo | Oreo', tags:['OOH'], trailer:'assets/trailers/oreo-1.mp4',
+    gallery:['assets/gallery/oreo-03.mp4','assets/gallery/oreo-04.mp4','assets/gallery/oreo-05.jpg','assets/gallery/oreo-01.jpg','assets/gallery/oreo-02.jpg'], rows:[[0,1],[2],[3,4]], ratios:[1.7778,1.7778,1.7778,1.7768,1.7768],
+    behance:'https://www.behance.net/gallery/219986745/OREO-New-Oreo',
+    credits:['Agency: Saatchi&Saatchi Italy','Executive Creative Director: Manuel Musilli','Creative Director: Leonardo Cotti',
+      'Creative Team: Daniele Stecconi, William Galeone','Account: Maira Cavallo'] },
+  { id:'giffgaff', group:'other-stuff', title:'Giffgaff Refurbox | Giffgaff', tags:['Experience','PR'], trailer:'assets/trailers/giffgaff.mp4',
+    hero:'assets/gallery/refurbox-hero.jpg', gallery:['assets/gallery/giffgaff-03.mp4','assets/gallery/refurbox-02.jpg','assets/gallery/giffgaff-01.mp4','assets/gallery/refurbox-01.jpg','assets/gallery/giffgaff-02.mp4','assets/gallery/refurbox-03.jpg'], rows:[[0,1,2],[3,4,5]], ratios:[1.7778,1.7768,1.7778,1.7768,1.7778,1.7768],
+    behance:'https://www.behance.net/gallery/194735503/giffgaff-refurbox-D-AD-New-Blood-2024',
+    caseHistory:'https://www.youtube.com/watch?v=f307i9ea6qI',
+    credits:['Creative Director: Leonardo Cotti','Creative Team: Daniele Stecconi, William Galeone'] },
+  { id:'ford-carica', group:'other-stuff', title:'Ford: A Tutta Carica | Ford', tags:['Branded Content'], trailer:'assets/trailers/ford-carica.mp4',
+    gallery:['assets/gallery/ford-carica-01.jpg'], rows:[[0]], ratios:[0.4156],
+    behance:'https://www.behance.net/gallery/222499571/FORD-A-TUTTA-CARICA',
+    credits:['Agency: superhumans','Creative Direction: Cecilia Moro, Alice Scornajenghi','Copywriter: Lorenzo Notarangelo','Art Director: William Galeone','Editor: Alessio Moroni','Account Executive: Lorella Scarati'] },
+  { id:'ford-icons', group:'other-stuff', title:'Ford Icons: Stefano Barbizzi | Ford', tags:['Branded Content'], trailer:'assets/trailers/ford-icons.mp4', heroVideo:'assets/trailers/ford-icons.mp4',
+    behance:'https://www.behance.net/gallery/236989225/FORD-ICONS-x-STEFANO-BARBIZZI',
+    gallery:['play:assets/gallery/icons-v1.mp4','play:assets/gallery/icons-v2.mp4','play:assets/gallery/icons-v3.mp4'], cols:3, ar:'9/16',
+    credits:['Agency: superhumans','Creative Direction: Cecilia Moro, Alice Scornajenghi','Art Director: William Galeone','Copywriters: Mario Cipriano, Lorenzo Notarangelo',
+      'Producer: Matteo Viola','Videomaker: Maurizio Rinaldi','Video Editor: Alessio Moroni','Talent: Stefano Barbizzi'] },
+  { id:'liffo-intro', group:'other-stuff', title:'Introducing Liffo | Liffo', tags:['Brand Launch'], trailer:'assets/trailers/liffo-intro.mp4',
+    credits:['Agency: superhumans','Creative Director: Cecilia Moro','Senior Copywriter: Albertina Coacci','Art Director: William Galeone','Copywriter: Martina Fagioli',
+      'Design Director: Andrea Fiori','Designer: Giulia Alberti','Group Account Director: Federica Rotondo','Account Executive: Rosy De Maio'],
+    gallery:['assets/gallery/liffo-intro-01.mp4','assets/gallery/liffo-intro-02.jpg','assets/gallery/liffo-intro-03.jpg','assets/gallery/liffo-intro-04.jpg','assets/gallery/liffo-intro-05.gif','assets/gallery/liffo-intro-06.jpg','assets/gallery/liffo-intro-07.jpg','assets/gallery/liffo-intro-08.jpg','assets/gallery/liffo-intro-09.jpg','assets/gallery/liffo-intro-10.jpg','assets/gallery/liffo-intro-11.jpg','assets/gallery/liffo-intro-12.jpg'], rows:[[0],[1,2,3],[4],[5],[6,7,8],[9],[10,11]], ratios:[1.7778,0.8,0.8,0.8,1.7778,0.6667,1,1,1,1.5,1,1] },
+  { id:'enel', group:'other-stuff', title:'Enel Adventures Vol.1 | Enel', tags:['Social Content'], note:'Just a random selection of some stuff for Enel.',
+    gallery:['assets/gallery/enel-01.gif','assets/gallery/enel-02.jpg','assets/gallery/enel-03.jpg','assets/gallery/enel-04.jpg','assets/gallery/enel-05.jpg','assets/gallery/enel-06.gif','assets/gallery/enel-08.jpg'], rows:[[0],[1,2,3],[4,5],[6]], ratios:[1.7778,1,1,1,0.7071,1.6842,0.3579],
+    behance:'https://www.behance.net/gallery/214559861/ENEL-ADVENTURES-VOL1',
+    credits:['Agency: superhumans','Creative Direction: Cecilia Moro, Alice Scornajenghi','Copywriter: Lorenzo Notarangelo','Art Director: William Galeone',
+      'Account: Chiara Cisamolo, Lorella Scarati','Social Strategist: Martina Ziba Zarabian','Head of Social: Carlo Toscan'] },
+  { id:'moka', group:'other-stuff', title:'Having Cigarettes with Moka', tags:['Shooting'],
+    gallery:['assets/gallery/moka-01.jpg','assets/gallery/moka-02.jpg','assets/gallery/moka-03.jpg','assets/gallery/moka-04.jpg','assets/gallery/moka-05.jpg','assets/gallery/moka-06.jpg','assets/gallery/moka-07.jpg','assets/gallery/moka-08.jpg','assets/gallery/moka-09.jpg','assets/gallery/moka-10.jpg'], cols:5, ar:'4/5',
+    behance:'https://www.behance.net/gallery/170475299/HAVING-CIGARETTE-WITH-MOKA',
+    credits:['Agency: Moka Lab Italia','Production: ViaPiave95','Creative Direction: William Galeone','Art Direction: Ylenia Scarpellino',
+      'Visual & Fashion Design: Clarissa Ciani','Project Manager: Michele Lorusso'] }
+];
+
+/* ==========================================================================
+   HELPERS
+   ========================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// a \n inside a title marks where it may break: each part stays whole, so it wraps there only when the line is too narrow
+const br = s => esc(s).split('\n').map(x => `<span class="nb">${x}</span>`).join(' ');
+const flat = s => String(s).replace(/\n/g, ' ');
+const split = t => { const i = t.indexOf(' | '); return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 3)]; };
+const byId = id => PROJECTS.find(p => p.id === id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const I = {
+  chev:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5 14 10l-6.5 6.5"/></svg>',
+  chevL:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.5 6 10l6.5 6.5"/></svg>',
+  out:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M7.5 6H14v6.5"/></svg>',
+  play:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.8v12.4a.6.6 0 0 0 .9.5l10-6.2a.6.6 0 0 0 0-1L6.900 3.300a.6.6 0 0 0-.9.5z"/></svg>',
+  x:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>'
+};
+
+/* ==========================================================================
+   BACKDROP: two layers cross-fade to the colour of the focused title
+   ========================================================================== */
+const soft = {};
+let UI = 'glass';   // the old TV interface (and its on/off switch) was removed; its CSS is still in the file but never applied
+/* Home covers and trailers have a softer, bulged "old TV" version (baked by bake_vhs.py); the project sheet always uses the originals */
+const IMG_V = 'assets/projects-vhs/';
+const coverSrc = id => (UI === 'vhs' ? IMG_V : IMG) + id + '.jpg';
+const trailerSrc = p => UI === 'vhs' ? p.trailer.replace('/trailers/', '/trailers-vhs/') : p.trailer;
+const layers = [$('#bdA'), $('#bdB')];
+let layerIdx = 0, bdCurrent = null;
+function prepSoft(p){
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = 96; c.height = 54;
+      c.getContext('2d').drawImage(im, 0, 0, 96, 54);
+      soft[p.id] = c.toDataURL('image/jpeg', .72);
+    } catch(e) { soft[p.id] = IMG + p.id + '.jpg'; }
+    layers.forEach(l => { if (l.dataset.id === p.id) paintLayer(l, p.id); });
+  };
+  im.src = IMG + p.id + '.jpg';
+}
+const paintLayer = (el, id) => {
+  el.dataset.id = id;
+  el.style.backgroundImage = `url("${soft[id] || IMG + id + '.jpg'}")`;
+};
+const alayers = $$('#aura .al'); let alI = 0, auraId = null;
+function setAura(id){
+  if (auraId === id) return; const p = byId(id); if (!p) return; auraId = id;
+  const next = alayers[1 - alI], prev = alayers[alI];
+  /* the cover always sits underneath, so the light never goes dark while a trailer loads; the trailer fades in over it */
+  next.innerHTML = `<img src="${IMG}${p.id}.jpg" alt="">` + ((p.trailer && !reduce) ? `<video src="${esc((p === featured && p.featVideo) || p.trailer)}" muted loop autoplay playsinline preload="auto"></video>` : '');
+  const v = $('video', next); if (v) { v.muted = true; v.addEventListener('playing', () => v.classList.add('pl'), {once:true}); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  next.classList.toggle('soft', p === featured && !!p.featVideo);
+  next.classList.add('on'); prev.classList.remove('on'); alI = 1 - alI;
+}
+function setBackdrop(id){
+  setAura(id);
+  if (id === bdCurrent) return;
+  const first = bdCurrent === null;
+  bdCurrent = id;
+  const next = layers[1 - layerIdx], prev = layers[layerIdx];
+  paintLayer(next, id);
+  if (first) { next.style.transition = 'none'; }
+  next.classList.add('on'); if (!first) prev.classList.remove('on');
+  if (first) requestAnimationFrame(() => { next.style.transition = ''; });
+  layerIdx = 1 - layerIdx;
+}
+
+/* ==========================================================================
+   REELS
+   ========================================================================== */
+const stage = $('#stage');
+/* Each reel loops: five copies of the titles sit side by side (the middle one is the real one, the others are inert
+   clones), and whenever the scrolling settles the position is moved by whole copies so it never reaches an end. */
+const SETS = 5, MID = 2;
+/* Featured: always Liffo (change the id to put another title in the spotlight) */
+const featured = byId('vivi');
+const featuredHTML = () => {
+  const p = featured, [brand, sub] = split(p.title);
+  return `<section class="row feat-row" id="featured" aria-labelledby="h-featured">
+    <div class="row-head"><h2 id="h-featured" data-ch="CH 01" aria-label="Featured"><span class="tw" aria-hidden="true">Featured</span><span class="caret idle" aria-hidden="true"></span></h2><span class="mono">01 title</span></div>
+    <div class="feat card-in" style="--i:0">
+      <button class="card feat-card" type="button" data-id="${p.id}" aria-label="Open ${esc(flat(p.title))}">
+        <span class="thumb"><span class="scr"><img src="${p.featPoster || coverSrc(p.id)}" alt="" draggable="false">${p.trailer ? `<video src="${esc(p.featVideo || trailerSrc(p))}" muted loop playsinline preload="auto"${reduce ? '' : ' autoplay'} data-h="1" tabindex="-1" aria-hidden="true"></video>` : ''}<span class="open glass"><span class="o-t">Open</span> ${I.out}</span></span></span>
+      </button>
+      <div class="feat-info">
+        <h3 class="feat-t">${br(brand)}</h3>
+        ${sub ? `<p class="feat-s">${esc(sub)}</p>` : ''}
+        ${p.tags.length ? `<p class="feat-k mono">${esc(p.tags.join(' · '))}</p>` : ''}
+        <button class="btn primary feat-go" type="button">Open project ${I.out}</button>
+      </div>
+    </div>
+  </section>`;
+};
+/* phones keep only the trailer in view loaded: iOS runs out of video decoders when a whole row preloads */
+const TOUCH = matchMedia('(hover: none)').matches;
+const cardHTML = (p, i, clone, lazy) => {
+  if (TOUCH) { clone = clone; lazy = true; }
+  const [brand, sub] = split(p.title);
+  return `<li class="card-in${clone ? ' clone' : ''}" style="--i:${i}"${clone ? ' aria-hidden="true"' : ''}><button class="card" type="button" data-id="${p.id}" aria-label="Open ${esc(flat(p.title))}"${clone ? ' tabindex="-1"' : ''}>
+    <span class="thumb"><span class="scr"><img src="${coverSrc(p.id)}" alt="" draggable="false">${p.trailer && !TOUCH ? `<video data-src="${esc(trailerSrc(p))}"${clone || lazy ? '' : ` src="${esc(trailerSrc(p))}"`} muted loop playsinline preload="${clone || lazy ? 'none' : 'auto'}" tabindex="-1" aria-hidden="true"></video>` : ''}<span class="open glass"><span class="o-t">Open</span> ${I.out}</span></span></span>
+    <span class="meta"><span class="t">${br(brand)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ''}${p.tags.length ? `<span class="k mono">${esc(p.tags.join(' · '))}</span>` : ''}</span>
+    <span class="nx-p" aria-hidden="true"><span class="nx-go">${I.out}</span><span class="nx-tx"><span class="nx-t">${br(brand)}</span>${sub ? `<span class="nx-s">${esc(sub)}</span>` : ''}${p.tags.length ? `<span class="nx-k mono">${esc(p.tags.join(' · '))}</span>` : ''}</span></span>
+  </button></li>`;
+};
+
+/* ---------- Extra rows: "Because you watched ..." (changes with the last title opened) + two themed rows ----------
+   Short lists, no looping. To drop all of this: remove EXTRA_ROWS_HTML from the stage markup below. */
+const SHORT = {vivi:'VIVI Meglio', liffo:'Liffo', poste:'Il Viaggio dei Giochi', oreo:'New Oreo', giffgaff:'Giffgaff Refurbox',
+  'ford-carica':'A Tutta Carica', 'ford-icons':'Ford Icons', enel:'Enel Adventures', 'liffo-intro':'Introducing Liffo'};
+const BYW = {
+  vivi:['enel','liffo','poste','oreo'],
+  liffo:['oreo','vivi','enel','giffgaff'],
+  poste:['vivi','oreo','giffgaff'],
+  oreo:['liffo','poste','vivi','giffgaff'],
+  giffgaff:['enel','poste','oreo'],
+  'ford-carica':['ford-icons','enel','vivi'],
+  'ford-icons':['ford-carica','poste','enel'],
+  enel:['vivi','giffgaff','ford-carica'],
+  
+};
+const THEMED = [
+  { id:'speed', h:'Best enjoyed at <em>300 km/h</em>', ids:['ford-carica','ford-icons'] },
+  { id:'watts', h:'Ohm sweet <em>ohm</em>', ids:['vivi','enel','ford-carica'] },
+  { id:'food', h:'Al <em>dente</em>', ids:['oreo','liffo'] }
+];
+let bywRandom = Object.keys(BYW)[Math.floor(Math.random() * Object.keys(BYW).length)];
+const bywPick = () => { let l = null; try { l = localStorage.getItem('wg-last'); } catch(e) {} return BYW[l] ? l : bywRandom; };
+const bywHead = id => `Because you watched <em>${esc(SHORT[id])}</em>`;
+const extraRow = (id, h, ids, ch, attrs = '') => `<section class="row extra" id="${id}"${attrs} aria-labelledby="h-${id}">
+    <div class="row-head"><h2 id="h-${id}" data-ch="CH ${String(ch).padStart(2, '0')}">${h}</h2><span class="mono">${String(ids.length).padStart(2, '0')} titles</span></div>
+    <div class="track-wrap" data-n="${ids.length}" data-loop="0">
+      <button class="arrow prev glass" type="button" aria-label="Scroll left">${I.chevL}</button>
+      <ul class="track">${ids.map((x, i) => cardHTML(byId(x), i, false, true)).join('')}</ul>
+      <button class="arrow next glass" type="button" aria-label="Scroll right">${I.chev}</button>
+    </div>
+  </section>`;
+const EXTRA_ROWS_HTML = (() => { const b = bywPick(); let ch = GROUPS.length + 2;
+  return extraRow('byw', bywHead(b), BYW[b], ch++, ` data-id="${b}"`) + THEMED.map(r => extraRow(r.id, r.h, r.ids, ch++)).join(''); })();
+function bywRender(){
+  const sec = $('#byw'); if (!sec) return;
+  const id = bywPick(); if (sec.dataset.id === id) return;
+  sec.dataset.id = id;
+  $('h2', sec).innerHTML = bywHead(id);
+  const tr = $('.track', sec);
+  tr.innerHTML = BYW[id].map((x, i) => cardHTML(byId(x), i, false, true)).join('');
+  tr.scrollLeft = 0;
+  $$('.card', tr).forEach(c => { bindCard(c); if (window.nxBind) nxBind(c); });
+  tr.dispatchEvent(new Event('scroll'));
+}
+stage.innerHTML = featuredHTML() + GROUPS.map((g, gi) => {
+  const items = PROJECTS.filter(p => p.group === g.id);
+  return `<section class="row" id="${g.id}" aria-labelledby="h-${g.id}">
+    <div class="row-head"><h2 id="h-${g.id}" data-ch="CH ${String(gi + 2).padStart(2, '0')}">${g.h || esc(g.title)}</h2><span class="mono">${String(items.length).padStart(2,'0')} titles</span></div>
+    <div class="track-wrap" data-n="${items.length}">
+      <button class="arrow prev glass" type="button" aria-label="Scroll ${esc(g.title)} left">${I.chevL}</button>
+      <ul class="track">${Array.from({length: SETS}, (_, k) => items.map((p, i) => cardHTML(p, i, k !== MID)).join('')).join('')}</ul>
+      <button class="arrow next glass" type="button" aria-label="Scroll ${esc(g.title)} right">${I.chev}</button>
+    </div>
+  </section>`;
+}).join('') + `<div class="all-cta"><button type="button" id="view-btn2" class="all-btn" aria-pressed="false" aria-label="Show all titles in a grid"><span class="a">All</span> <em>titles</em></button></div>` + `
+  <section class="row grid-view" id="all" aria-labelledby="h-all">
+    <div class="row-head"><h2 id="h-all" data-ch="CH 01">All <em>titles</em></h2><span class="mono">${String(PROJECTS.length).padStart(2,'0')} titles</span></div>
+    <ul class="grid">${PROJECTS.map((p, i) => cardHTML(p, i, false, true)).join('')}</ul>
+  </section>`;
+
+const simpleWrap = wrap => {
+  const track = $('.track', wrap), prev = $('.prev', wrap), next = $('.next', wrap);
+  const fit = () => { wrap.classList.toggle('no-arrows', track.scrollWidth <= track.clientWidth + 4); track.classList.toggle('can-prev', track.scrollLeft > 8); };
+  const by = dir => track.scrollBy({left: dir * track.clientWidth * .85, behavior: reduce ? 'auto' : 'smooth'});
+  prev.addEventListener('click', () => by(-1)); next.addEventListener('click', () => by(1));
+  track.addEventListener('scroll', fit, {passive:true}); addEventListener('resize', fit); fit(); requestAnimationFrame(fit);
+};
+$$('.track-wrap').forEach(wrap => {
+  if (wrap.dataset.loop === '0') { simpleWrap(wrap); return; }
+  const track = $('.track', wrap), prev = $('.prev', wrap), next = $('.next', wrap), n = +wrap.dataset.n;
+  let W = 0, startX = 0, touching = false, timer = 0;
+  const measure = () => { const li = track.children; W = li[n].getBoundingClientRect().left - li[0].getBoundingClientRect().left; startX = W * MID; };
+  const rel = () => W ? (((track.scrollLeft - startX) % W) + W) % W : 0;
+  const norm = () => { if (!W) return; const t = startX + rel(); if (Math.abs(t - track.scrollLeft) > 1) track.scrollLeft = t; };
+  const sync = () => track.classList.toggle('can-prev', Math.abs(track.scrollLeft - startX) > 8);
+  track.addEventListener('scroll', () => {
+    sync(); clearTimeout(timer);
+    const x = track.scrollLeft, max = track.scrollWidth - track.clientWidth;
+    if (!touching && (x < W * .3 || x > max - W * .3)) norm();       // emergency: very near an end
+    timer = setTimeout(() => { if (!touching) norm(); }, 160);        // normal case: when the scrolling settles
+  }, {passive:true});
+  const touchEnd = () => { touching = false; clearTimeout(timer); timer = setTimeout(norm, 160); };
+  track.addEventListener('touchstart', () => { touching = true; }, {passive:true});
+  track.addEventListener('touchend', touchEnd, {passive:true}); track.addEventListener('touchcancel', touchEnd, {passive:true});
+  addEventListener('resize', () => { const f = W ? rel() / W : 0; measure(); track.scrollLeft = startX + f * W; sync(); });
+  const by = dir => track.scrollBy({left: dir * track.clientWidth * .85, behavior: reduce ? 'auto' : 'smooth'});
+  prev.addEventListener('click', () => by(-1)); next.addEventListener('click', () => by(1));
+  measure(); track.scrollLeft = startX; sync();
+  requestAnimationFrame(() => { measure(); track.scrollLeft = startX; sync(); });
+});
+
+PROJECTS.forEach(prepSoft);
+setBackdrop(featured.id);
+/* Trailers: muted, start on hover or keyboard focus, stop on leave. Skipped with reduced motion. */
+function loadVideo(v){ if (!v.getAttribute('src') && v.dataset.src) { v.src = v.dataset.src; v.preload = 'auto'; v.load(); } }
+function playTrailer(card){
+  const v = $('video', card); if (!v || reduce || TOUCH) return;
+  loadVideo(v);
+  v.muted = true; v.dataset.h = '1';
+  if (!v.classList.contains('on')) v.currentTime = 0;
+  const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+}
+function stopTrailer(card){
+  const v = $('video', card); if (!v) return;
+  v.dataset.h = '0'; v.classList.remove('on');
+  setTimeout(() => { if (v.dataset.h !== '1') { v.pause(); if (TOUCH && v.dataset.src && !card.classList.contains('feat-card')) { v.removeAttribute('src'); v.load(); } } }, 480);
+}
+/* the video fades in only once a real frame is on screen, so there is no flash between cover and first frame */
+$$('.thumb video').forEach(v => v.addEventListener('playing', () => {
+  const go = () => { if (v.dataset.h === '1') v.classList.add('on'); };
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(go); else go();
+}));
+/* v2: iOS Low Power Mode blocks video autoplay. The featured video retries on every tap/scroll and, while it is blocked,
+   a light animated WebP (same footage) plays in its place. Only the featured: the cards keep their static covers on touch. */
+(() => {
+  const fv = $('.feat-card video'); if (!fv || reduce || !featured.featAnim) return;
+  const scr = fv.parentElement; let fb = null, tm = 0;
+  const grid = () => document.documentElement.dataset.view === 'grid';
+  const drop = () => { if (!fb) return; const x = fb; fb = null; setTimeout(() => x.remove(), 700); };
+  const kick = () => { if (!fv.paused || grid()) return; const pr = fv.play(); if (pr && pr.catch) pr.catch(() => {}); };
+  const showFallback = () => {
+    if (!fv.paused || fb || grid()) return;
+    fb = new Image(); fb.alt = ''; fb.draggable = false; fb.className = 'fv-fb'; fb.src = featured.featAnim;
+    scr.insertBefore(fb, fv);
+  };
+  fv.addEventListener('playing', () => { clearTimeout(tm); drop(); });
+  fv.addEventListener('pause', () => { if (!grid() && !document.hidden) { clearTimeout(tm); tm = setTimeout(showFallback, 1200); } });
+  ['touchend', 'pointerup', 'click', 'scroll', 'visibilitychange'].forEach(e => addEventListener(e, kick, {passive:true, capture:true}));
+  tm = setTimeout(showFallback, 1500);
+  kick();
+})();
+const bindCard = c => {
+  const id = c.dataset.id, keep = c.classList.contains('feat-card');   // the featured trailer plays on its own
+  c.addEventListener('pointerenter', e => { setBackdrop(id); if (!keep && e.pointerType !== 'touch') playTrailer(c); });
+  c.addEventListener('pointerleave', () => { if (!keep) stopTrailer(c); });
+  c.addEventListener('focus', () => { setBackdrop(id); if (!keep) playTrailer(c); });
+  c.addEventListener('blur', () => { if (!keep) stopTrailer(c); });
+  c.addEventListener('click', () => openProject(id, c));
+};
+$$('.card').forEach(bindCard);
+$('.feat-go').addEventListener('click', () => openProject(featured.id, $('.feat-card .thumb')));
+/* NX: Netflix-style expanded hover. Switch: set NX_ON to false (or delete the line) to restore the previous hover. */
+let NX_ON = true;
+if (NX_ON && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.documentElement.classList.add('nx');
+  let nxTimer = 0, nxCard = null;
+  const nxOff = () => { clearTimeout(nxTimer); if (nxCard) { nxCard.classList.remove('nx-on'); nxCard = null; } };
+  window.nxBind = c => {
+    c.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(nxTimer);
+      nxTimer = setTimeout(() => {
+        if (document.documentElement.classList.contains('locked')) return;
+        const tr = c.closest('.track').getBoundingClientRect(), r = c.getBoundingClientRect(), room = r.width * .175 + 6;
+        let ox = '50%', pl = '-17.5%';
+        if (r.left - tr.left < room) { ox = '0%'; pl = '0%'; }
+        else if (tr.right - r.right < room) { ox = '100%'; pl = '-35%'; }
+        c.style.setProperty('--ox', ox); c.style.setProperty('--pl', pl);
+        if (nxCard && nxCard !== c) nxCard.classList.remove('nx-on');
+        nxCard = c; c.classList.add('nx-on');
+      }, nxCard ? 40 : 110);
+    });
+    c.addEventListener('pointerleave', () => { if (nxCard === c || !nxCard) nxOff(); else clearTimeout(nxTimer); });
+    c.addEventListener('click', nxOff);
+  };
+  $$('.track .card').forEach(nxBind);
+  addEventListener('scroll', nxOff, {capture: true, passive: true});
+  addEventListener('blur', nxOff);
+}
+
+
+/* ==========================================================================
+   OVERLAY: project sheet and About
+   ========================================================================== */
+const overlay = $('#overlay'), sheet = $('#sheet'), scroller = $('#overlayScroll'), win = $('#win');
+let lastFocus = null, isOpen = false;
+
+function creditsHTML(p){
+  if (!p.credits || !p.credits.length) return `<p class="credits-empty">${p.behance ? 'Full credits and the complete project are on Behance.' : 'Credits and project details coming soon.'}</p>`;
+  return `<dl class="credits">${p.credits.map(l => {
+    if (!l) return '<div class="brk"></div>';
+    const i = l.indexOf(': ');
+    return i < 0 ? `<dd class="cr wide">${esc(l)}</dd>` : `<div class="cr"><dt class="mono">${esc(l.slice(0, i))}</dt><dd>${l.slice(i + 2).split(/,\s*/).filter(Boolean).map((n, k, a) => `<span class="nm">${esc(n)}${k < a.length - 1 ? ',' : ''}</span>`).join(' ')}</dd></div>`;
+  }).join('')}</dl>`;
+}
+function galleryHTML(p){
+  const tiles = p.gallery && p.gallery.length
+    ? p.gallery.map(f => f.startsWith('play:')
+      ? `<button class="shot vid" type="button" data-play="${esc(f.slice(5))}" aria-label="Play video"><video data-lazy="${esc(f.slice(5))}" poster="${esc(f.slice(5).replace(/\.mp4$/, '.jpg'))}" muted loop playsinline preload="none" aria-hidden="true"></video><span class="pbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.6v12.800a.8.8 0 0 0 1.200.7l10.300-6.400a.8.8 0 0 0 0-1.400L9.700 4.900a.8.8 0 0 0-1.200.7z"/></svg></span></button>`
+      : /\.mp4$/.test(f)
+        ? `<span class="shot"><video src="${esc(f)}" muted loop playsinline${reduce ? '' : ' autoplay'} preload="metadata" aria-hidden="true"></video></span>`
+        : `<span class="shot"><img src="${esc(f)}" alt="" loading="lazy" draggable="false"></span>`)
+    : Array.from({length:6}, (_, i) => `<span class="shot ph"><span class="lbl mono">Photo ${String(i + 1).padStart(2, '0')}</span></span>`);
+  if (p.rows && p.gallery) {
+    const pl = i => p.gallery[i].startsWith('play:');
+    const t = i => pl(i) ? '' : /\.mp4$/.test(p.gallery[i]) ? `<video src="${esc(p.gallery[i])}" muted loop playsinline${reduce ? '' : ' autoplay'} preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(p.gallery[i])}" alt="" loading="lazy" draggable="false">`;
+    return `<div class="gallery"><p class="eyebrow mono">Gallery</p><div class="shots just${p.mgrid ? ' mgrid' : ''}">${p.rows.map(r => `<div class="jr">${r.map(i => pl(i) ? `<button class="shot vid" type="button" style="--r:${p.ratios[i]}" data-play="${esc(p.gallery[i].slice(5))}" aria-label="Play video"><video data-lazy="${esc(p.gallery[i].slice(5))}" poster="${esc(p.gallery[i].slice(5).replace(/\.mp4$/, '.jpg'))}" muted loop playsinline preload="none" aria-hidden="true"></video><span class="pbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.6v12.800a.8.8 0 0 0 1.200.7l10.300-6.400a.8.8 0 0 0 0-1.400L9.700 4.900a.8.8 0 0 0-1.200.7z"/></svg></span></button>` : `<span class="shot" style="--r:${p.ratios[i]}">${t(i)}</span>`).join('')}</div>`).join('')}</div></div>`;
+  }
+  const st = (p.cols ? `--c:${p.cols};` : '') + (p.ar ? `--ar:${p.ar};` : '');
+  return `<div class="gallery"><p class="eyebrow mono">Gallery</p><div class="shots"${st ? ` style="${st}"` : ''}>${tiles.join('')}</div></div>`;
+}
+function projectHTML(p){
+  const [brand, sub] = split(p.title);
+  const others = [...PROJECTS.filter(q => q.id !== p.id && q.group === p.group), ...PROJECTS.filter(q => q.id !== p.id && q.group !== p.group)].filter(q => q.group !== 'all-only');
+  return `
+  <div class="sheet-bar" data-title="${esc(flat(brand))}"><button class="close glass" type="button" aria-label="Close">${I.x}</button></div>
+  <div class="hero">${p.heroVideo && !reduce ? `<video src="${esc(p.heroVideo)}" poster="${p.hero || IMG + p.id + '.jpg'}" muted loop playsinline autoplay preload="auto" aria-label="${esc(flat(p.title))}"></video>` : `<img src="${p.hero || IMG + p.id + '.jpg'}" alt="${esc(flat(p.title))}">`}
+    <div class="hero-text">
+      <h2 class="title" id="sheetTitle">${br(brand)}</h2>
+      ${sub ? `<p class="sub">${esc(sub)}</p>` : ''}
+      <div class="actions">
+        ${p.behance ? `<a class="btn primary" href="${esc(p.behance)}" target="_blank" rel="noopener">View on Behance ${I.out}</a>` : ''}
+        ${p.caseHistory ? `<a class="btn ghost" href="${esc(p.caseHistory)}" target="_blank" rel="noopener">${I.play} Case History</a>` : ''}
+      </div>
+    </div>
+  </div>
+  ${galleryHTML(p)}
+  <div class="sheet-body">
+    <div>${p.tags.length ? `<p class="eyebrow mono">Format</p><div class="tags">${p.tags.map(t => `<span class="tag mono">${esc(t)}</span>`).join('')}</div>` : ''}
+      ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</div>
+    <div><p class="eyebrow mono">Credits</p>${creditsHTML(p)}</div>
+  </div>
+  <div class="more"><p class="eyebrow mono">More titles</p>
+    <div class="minis">${others.map(q => `<button class="mini" type="button" data-id="${q.id}" aria-label="Open ${esc(flat(q.title))}">
+      <span class="thumb"><span class="scr"><img src="${IMG}${q.id}.jpg" alt="" draggable="false"></span></span><span class="t">${esc(flat(split(q.title)[0]))}</span></button>`).join('')}</div>
+  </div>`;
+}
+function aboutHTML(){
+  return `
+  <div class="sheet-bar" data-title="About"><button class="close glass" type="button" aria-label="Close">${I.x}</button></div>
+  <div class="about-in">
+    <p class="ab-name" aria-hidden="true">William<br>Galeone</p>
+    <h2 id="sheetTitle" class="lockup" style="margin:0 0 .4rem"><span class="w"><img src="assets/title-william.gif" alt="William"></span><b>Galeone</b></h2>
+    <p class="role mono">Art Director, Milan, Italy</p>
+    <div class="txt">
+      <p>You really wanna know that much?</p>
+      <p>I’m 24, born in Bari, and currently working as an Art Director at <a href="https://bbdo.it/" target="_blank" rel="noopener">BBDO Milan</a>.</p>
+      <p>I may have caused some damage at <a href="https://superhumans.it/" target="_blank" rel="noopener">superhumans</a> and <a href="https://saatchi.it/" target="_blank" rel="noopener">Saatchi&amp;Saatchi</a> in Rome too, but i’m sure they secretly miss me.</p>
+      <p>→ <a href="https://www.behance.net/williqm" target="_blank" rel="noopener">The link you’ve been searching for</a> ←</p>
+      <p>Forza Bari</p>
+    </div>
+    <div class="mail"><a class="btn primary" href="mailto:${LINKS.email}">Email me ${I.out}</a></div>
+  </div>`;
+}
+
+function show(html, cls, origin){
+  const wasOpen = isOpen;
+  if (!wasOpen) lastFocus = document.activeElement;
+  sheet.className = 'sheet glass' + (cls ? ' ' + cls : '');
+  win.className = 'win' + (cls ? ' ' + cls : '');
+  sheet.innerHTML = html;
+  overlay.classList.remove('closing');
+  overlay.hidden = false; isOpen = true;
+  document.documentElement.classList.add('locked');
+  scroller.scrollTop = 0;
+  fitWin();
+  if (!wasOpen) {
+    const box = UI === 'vhs' ? win : sheet;
+    const r = box.getBoundingClientRect();
+    if (origin) { const o = origin.getBoundingClientRect(); box.style.transformOrigin = `${o.left + o.width/2 - r.left}px ${o.top + o.height/2 - r.top}px`; }
+    else box.style.transformOrigin = '50% 40%';
+    requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('is-open')));
+  }
+  $('.close', sheet).addEventListener('click', closeOverlay);
+  $('.close', sheet).focus({preventScroll:true});
+  armHint();
+}
+/* Old TV windows: the scroller is the screen. Its outline bulges slightly (barrel), drawn as a clip-path plus a halo and a rim in SVG */
+const haloP = $('.win-halo path'), rimP = $('.win-rim path');
+function bowPath(w, h, sx, sy, r){
+  const a = sx / (w / 2), b = sy / (h / 2), ru = r / (w / 2), rv = r / (h / 2), pts = [], N = 48, M = 8;
+  const push = (u, v) => pts.push((w/2 + (w/2) * u * (1 - a * v * v)).toFixed(1) + ' ' + (h/2 + (h/2) * v * (1 - b * u * u)).toFixed(1));
+  const arc = (cu, cv, t0) => { for (let i = 1; i <= M; i++) { const t = t0 + (Math.PI / 2) * i / M; push(cu + ru * Math.cos(t), cv + rv * Math.sin(t)); } };
+  for (let i = 0; i <= N; i++) push(-1 + ru + (2 - 2*ru) * i / N, -1);
+  arc(1 - ru, -1 + rv, -Math.PI / 2);
+  for (let i = 1; i <= N; i++) push(1, -1 + rv + (2 - 2*rv) * i / N);
+  arc(1 - ru, 1 - rv, 0);
+  for (let i = 1; i <= N; i++) push(1 - ru - (2 - 2*ru) * i / N, 1);
+  arc(-1 + ru, 1 - rv, Math.PI / 2);
+  for (let i = 1; i <= N; i++) push(-1, 1 - rv - (2 - 2*rv) * i / N);
+  arc(-1 + ru, -1 + rv, Math.PI);
+  return 'M' + pts.join('L') + 'Z';
+}
+/* Credits: on phones, and for long lists, two columns; never more columns than the widest name allows */
+function fitCredits(){
+  $$('.credits', sheet).forEach(c => {
+    const names = $$('.nm', c), pairs = $$('.cr', c).length;
+    const want = names.length && (innerWidth <= 760 || pairs > 8);
+    c.classList.remove('cols'); c.style.removeProperty('--n');
+    if (!want) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    c.classList.add('cols');                                 // measure with the final text size and gap
+    const gap = parseFloat(getComputedStyle(c).columnGap) || 16;
+    const w = c.clientWidth, widest = Math.max(...names.map(n => n.offsetWidth)) + 2;
+    const n = Math.max(1, Math.min(2, Math.floor((w + gap) / (Math.max(widest, 7.5 * rem) + gap))));
+    if (n < 2) { c.classList.remove('cols'); return; }
+    c.style.setProperty('--n', n);
+  });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitCredits());
+function fitWin(){
+  fitCredits();
+  const w = scroller.offsetWidth, h = scroller.offsetHeight;
+  if (UI !== 'vhs' || overlay.hidden || !w || !h) { if (UI !== 'vhs') scroller.style.clipPath = ''; return; }
+  const cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const d = bowPath(w, h, cl(w * .0085, 3, 10), cl(h * .011, 3, 10), Math.min(26, w / 6, h / 6));
+  scroller.style.clipPath = `path('${d}')`; haloP.setAttribute('d', d); rimP.setAttribute('d', d);
+}
+if (window.ResizeObserver) new ResizeObserver(fitWin).observe(scroller);
+
+/* Scroll hint: a faint down arrow that fades in when the sheet is taller than the screen and is gone for good at the first scroll */
+const hint = $('#scrollHint');
+let hintToken = 0, hintDone = false;
+function armHint(){
+  hintDone = false; hint.classList.remove('show');
+  const t = ++hintToken;
+  setTimeout(() => {
+    if (t !== hintToken || hintDone || !isOpen) return;
+    if (scroller.scrollHeight - scroller.clientHeight > 48 && scroller.scrollTop < 6) hint.classList.add('show');
+  }, reduce ? 0 : 900);
+}
+scroller.addEventListener('scroll', () => { if (scroller.scrollTop > 6 && !hintDone) { hintDone = true; hint.classList.remove('show'); } }, {passive:true});
+hint.addEventListener('click', () => scroller.scrollBy({top: Math.round(scroller.clientHeight * .8), behavior: reduce ? 'auto' : 'smooth'}));
+/* gallery clips: they play (muted, looped) only while on screen, and load only when they get close */
+const vio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+  const v = en.target;
+  if (en.isIntersecting) { if (!v.getAttribute('src')) v.src = v.dataset.lazy; if (!reduce) v.play().catch(() => {}); }
+  else v.pause();
+}), {root: scroller, rootMargin: '200px 0px'}) : null;
+/* browser history: opening a project or About adds one entry (#id), so the phone's Back gesture closes it instead of leaving the site */
+function pushOv(id, was){ try { if (location.hash.slice(1) === id) return; if (was) history.replaceState({ov:1}, '', '#' + id); else history.pushState({ov:1}, '', '#' + id); } catch(e) {} }
+function popOv(){
+  try {
+    if (history.state && history.state.ov) { history.back(); setTimeout(() => { if (isOpen) closeOverlay(true); }, 500); return true; }
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  } catch(e) {}
+  return false;
+}
+function openProject(id, origin){
+  const p = byId(id); if (!p) return;
+  const was = isOpen;
+  if (BYW[id]) { try { localStorage.setItem('wg-last', id); } catch(e) {} if (p.direct && p.behance) setTimeout(bywRender, 400); }
+  if (p.direct && p.behance) { window.open(p.behance, '_blank', 'noopener'); return; }   // no project page: straight to Behance
+  setBackdrop(id);
+  if (origin && !origin.classList.contains('feat-card')) stopTrailer(origin);
+  show(projectHTML(p), '', origin); pushOv(id, was);
+  if (vio) $$('video[data-lazy]', sheet).forEach(v => vio.observe(v));
+  $$('.mini', sheet).forEach(m => m.addEventListener('click', () => openProject(m.dataset.id)));
+}
+function openAbout(){
+  const was = isOpen;
+  show(aboutHTML(), 'about'); pushOv('about', was);
+}
+function closeOverlay(fromPop){
+  if (!isOpen) return;
+  if (fromPop !== true && popOv()) return;
+  setTimeout(bywRender, 500);
+  dispatchEvent(new Event('relight'));
+  isOpen = false; hintDone = true; hint.classList.remove('show');
+  overlay.classList.add('closing'); overlay.classList.remove('is-open');
+  setTimeout(() => { if (isOpen) return; overlay.hidden = true; overlay.classList.remove('closing'); sheet.innerHTML = ''; document.documentElement.classList.remove('locked'); if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true}); }, reduce ? 0 : 300);
+}
+overlay.addEventListener('click', e => { if ((e.target === scroller && UI === 'glass') || e.target.id === 'overlayBg') closeOverlay(); });
+addEventListener('keydown', e => {
+  if (!isOpen) return;
+  if (e.key === 'Escape') { closeOverlay(); return; }
+  if (e.key === 'Tab') {
+    const f = $$('button, a[href]', sheet).filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  }
+});
+
+/* ---- Gallery viewer: any tile of a project gallery opens large; arrows / swipe / keys move between them ---- */
+(function(){
+  const box = $('#vbox'), img = $('img', box), vid = $('video', box);
+  let items = [], cur = 0;
+  const readItems = tile => {
+    const grid = tile.closest('.shots'); if (!grid) return [];
+    return $$('.shot', grid).filter(t => !t.classList.contains('ph')).map(t => {
+      if (t.dataset.play) return {k:'clip', src:t.dataset.play};
+      const v = $('video', t); if (v) return {k:'loop', src:v.getAttribute('src') || v.dataset.lazy};
+      const im = $('img', t); return {k:'img', src:im ? im.getAttribute('src') : ''};
+    });
+  };
+  const draw = () => {
+    const it = items[cur]; if (!it) return;
+    vid.pause(); vid.hidden = it.k === 'img'; img.hidden = it.k !== 'img';
+    if (it.k === 'img') { vid.removeAttribute('src'); img.src = it.src; }
+    else { img.removeAttribute('src'); vid.src = it.src; vid.controls = it.k === 'clip'; vid.muted = it.k === 'loop'; vid.loop = it.k === 'loop'; vid.play().catch(() => {}); }
+    box.classList.toggle('single', items.length < 2);
+  };
+  const go = d => { if (items.length < 2) return; cur = (cur + d + items.length) % items.length; draw(); };
+  const open = tile => {
+    items = readItems(tile); if (!items.length) return;
+    cur = $$('.shot', tile.closest('.shots')).filter(t => !t.classList.contains('ph')).indexOf(tile);
+    box.hidden = false; draw(); requestAnimationFrame(() => box.classList.add('show')); box.querySelector('.close').focus({preventScroll:true});
+  };
+  const close = () => { vid.pause(); box.classList.remove('show'); setTimeout(() => { if (box.classList.contains('show')) return; box.hidden = true; vid.removeAttribute('src'); vid.load(); img.removeAttribute('src'); }, 300); };
+  sheet.addEventListener('click', e => { const t = e.target.closest('.shots .shot'); if (t && !t.classList.contains('ph')) open(t); });
+  box.addEventListener('click', e => {
+    if (e.target.closest('.close') || e.target === box) close();
+    else if (e.target.closest('.prev')) go(-1); else if (e.target.closest('.next')) go(1);
+  });
+  let x0 = null;
+  box.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, {passive:true});
+  box.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60 && !e.target.closest('video[controls]')) go(dx < 0 ? 1 : -1); }, {passive:true});
+  addEventListener('keydown', e => {
+    if (box.hidden) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Tab') e.preventDefault();
+  }, true);
+})();
+
+/* ---- Profile picker: shows on the first visit only ---- */
+(function(){
+  const who = $('#who'), root = document.documentElement; if (!who) return;
+  const done = () => { try { localStorage.setItem('wg-who', '1'); } catch(e){} };
+  if (!root.classList.contains('who-on')) { who.remove(); return; }
+  who.hidden = false;
+  const guest = $('#who-guest'), add = $('#who-add'), joke = $('#who-joke');
+  const LINES = ['Yo. Chill.', 'Wait a sec.', 'I don’t think so.', 'You rlly tryin huh.', 'Nope.', 'Bold of you.', 'We’re full. Try again never.', 'One of you is plenty.', 'Not today.', 'Bro. Really?', 'Seat’s taken.'];
+  let bag = [], taps = 0, line = '';
+  setTimeout(() => guest.focus({preventScroll:true}), 400);
+  guest.addEventListener('click', () => {
+    done(); who.classList.add('out');
+    setTimeout(() => { root.classList.remove('who-on'); who.remove(); }, reduce ? 0 : 560);
+  });
+  add.addEventListener('click', () => {
+    taps++;
+    if (taps === 2) line = 'Hire me instead.';
+    else {
+      if (!bag.length) { bag = LINES.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } if (bag[bag.length - 1] === line) bag.unshift(bag.pop()); }
+      line = bag.pop();
+    }
+    joke.textContent = line;
+    joke.classList.add('show');
+    add.classList.remove('shake'); void add.offsetWidth; add.classList.add('shake');
+  });
+})();
+
+/* ---- Message bubble: 5 seconds after the home is reached. x closes it, - shrinks it to a bar, arrow (or a click on the text) opens About.
+        Closed or shrunk the first time, it comes back once, after REAPPEAR ms; closed the second time, it stays closed. ---- */
+(function(){
+  const pop = $('#pop'), root = document.documentElement;
+  const FIRST = 5000, REAPPEAR = 120000;
+  const get = k => { try { return sessionStorage.getItem(k) || ''; } catch(e){ return ''; } };
+  const put = (k, v) => { try { sessionStorage.setItem(k, v); } catch(e){} };
+  let st = get('wg-pop');                 // '' first run | 'again' dismissed once | 'second' showing the 2nd time | 'min' 2nd time, shrunk | '1' closed for good
+  if (st === '1') return;
+  let second = st === 'second' || st === 'min', shownOnce = st !== '', startMin = st === 'min', timer = 0;
+  const hideIt = () => { pop.classList.remove('show'); setTimeout(() => { if (!pop.classList.contains('show')) pop.hidden = true; }, 500); };
+  const setMin = m => { pop.classList.toggle('min', m); pop.querySelector('.pc-min').setAttribute('aria-hidden', m); };
+  const later = ms => { clearTimeout(timer); timer = setTimeout(appear, ms); };
+  const dismissed = () => {               // after an x or a - : first time it returns once, second time it is final
+    if (second) return false;
+    put('wg-pop', 'again'); put('wg-pop-t', String(Date.now())); later(reduce ? 4000 : REAPPEAR); return true;
+  };
+  function appear(){
+    if (root.classList.contains('who-on') || isOpen) { later(2500); return; }    // never over the profile picker, a project or About
+    if (shownOnce && !second) { second = true; put('wg-pop', 'second'); }
+    shownOnce = true; setMin(startMin); startMin = false; pop.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => pop.classList.add('show')));
+  }
+  pop.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    if (e.target.closest('.pc-x')) { hideIt(); if (!dismissed()) { put('wg-pop', '1'); clearTimeout(timer); } return; }
+    if (e.target.closest('.pc-min')) { setMin(true); if (!dismissed()) put('wg-pop', 'min'); return; }
+    if (pop.classList.contains('min')) { setMin(false); if (second) put('wg-pop', 'second'); return; }
+    if (e.target.closest('.pc-open, .pb')) { hideIt(); put('wg-pop', '1'); clearTimeout(timer); openAbout(); }
+  });
+  /* when it comes (back): 5 s after the home is reached; after a reload while waiting, only what is left of the 2 minutes */
+  let wait = reduce ? 800 : FIRST;
+  if (st === 'again') wait = Math.max(wait, (+get('wg-pop-t') || 0) + (reduce ? 4000 : REAPPEAR) - Date.now());
+  const arm = () => { if (root.classList.contains('who-on')) { setTimeout(arm, 300); return; } if (location.hash) return; later(wait); };
+  arm();
+})();
+
+/* ---- Nav, footer, deep links ---- */
+$$('[data-about]').forEach(b => b.addEventListener('click', openAbout));
+$('#logo').addEventListener('click', () => { if (isOpen) closeOverlay(); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); });
+function fromHash(){
+  const h = location.hash.slice(1);
+  if (h === 'about') openAbout(); else if (byId(h)) openProject(h);
+}
+addEventListener('hashchange', fromHash); fromHash();
+/* phones: the message bubble would cover the "All titles" button and the footer, so it shrinks to its small bar once the page is scrolled */
+(function(){ const pop = $('#pop'); if (!pop) return; const small = matchMedia('(max-width: 760px)');
+  addEventListener('scroll', () => { if (small.matches && scrollY > 160 && pop.classList.contains('show') && !pop.classList.contains('min') && !isOpen) { const b = pop.querySelector('.pc-min'); if (b) b.click(); } }, {passive:true}); })();
+addEventListener('popstate', () => { const h = location.hash.slice(1); if (isOpen && h !== 'about' && !byId(h)) closeOverlay(true); });
+
+/* ---- Interface: one tap switches glass <-> VHS. Looping background video on devices without hover. ---- */
+const UIS = ['glass', 'vhs'];
+const mq = matchMedia('(hover: none)');
+let bgVideo = null;
+function syncMobileBg(){
+  const on = mq.matches && !reduce;
+  document.documentElement.classList.remove('vplay');
+  if (!on) { if (bgVideo) { bgVideo.classList.remove('show'); bgVideo.pause(); } return; }
+  if (!bgVideo) {
+    const v = bgVideo = document.createElement('video');
+    v.className = 'bd-video'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = 'assets/bg-m.mp4';
+    v.addEventListener('playing', () => { if (v.classList.contains('show')) document.documentElement.classList.add('vplay'); });
+    $('.bd').insertBefore(v, $('.bd-shade'));
+  }
+  bgVideo.classList.add('show');
+  const pr = bgVideo.play(); if (pr && pr.catch) pr.catch(() => {});
+  if (!bgVideo.paused && bgVideo.readyState > 2) document.documentElement.classList.add('vplay');
+}
+function applyUI(ui){
+  UI = UIS.includes(ui) ? ui : 'glass';
+  document.documentElement.dataset.ui = UI;
+  swapMedia();
+  fitWin();
+  syncMobileBg();
+}
+/* swap the home covers and trailers between the sharp and the old TV version */
+function swapMedia(){
+  $$('.stage .card').forEach(c => {
+    if (c.classList.contains('feat-card')) return;   // v2: the featured keeps its own video and poster
+    const p = byId(c.dataset.id), im = $('img', c), vd = $('video', c);
+    const s = coverSrc(p.id); if (im.getAttribute('src') !== s) im.src = s;
+    if (vd) { const t = trailerSrc(p); vd.dataset.src = t; const cur = vd.getAttribute('src'); if (cur && cur !== t) { vd.classList.remove('on'); vd.src = t; vd.load(); } }
+  });
+}
+/* View button: the same titles, either in rows (default) or all together in a grid */
+const viewBtn = $('#view-btn');
+function setView(v){
+  const grid = v === 'grid';
+  document.documentElement.dataset.view = grid ? 'grid' : 'rows';
+  viewBtn.setAttribute('aria-pressed', grid ? 'true' : 'false');
+  viewBtn.setAttribute('aria-label', grid ? 'Back to the rows' : 'Show all titles in a grid');
+  viewBtn.textContent = grid ? 'Rows' : 'All titles';
+  const fv = $('.feat video'); if (fv && !reduce) { if (grid) fv.pause(); else { const pr = fv.play(); if (pr && pr.catch) pr.catch(() => {}); } }
+  scrollTo({top:0, behavior:'auto'});
+}
+viewBtn.addEventListener('click', () => { if (isOpen) return; setView(document.documentElement.dataset.view === 'grid' ? 'rows' : 'grid'); });
+$('#view-btn2').addEventListener('click', () => { if (isOpen) return; setView('grid'); });
+setView('rows');
+if (mq.addEventListener) mq.addEventListener('change', syncMobileBg);
+
+/* ---- Touch screens: the card most in view, in the topmost row, is the lit one (a tap on a card lights it until the next scroll) ---- */
+(function(){
+  let pinned = null, raf = 0;
+  const cards = () => $$('.stage .card');
+  /* on touch screens there is no hover: the lit card plays its trailer once the viewer has rested on it for a moment */
+  const DWELL = 1300; let cur = null, dwell = 0;
+  const light = c => {
+    cards().forEach(x => { if (x !== c) x.classList.remove('hl'); });
+    if (c) { if (!c.classList.contains('hl')) { c.classList.add('hl'); setBackdrop(c.dataset.id); } }
+    if (c === cur) return;
+    clearTimeout(dwell);
+    if (cur && !cur.classList.contains('feat-card')) stopTrailer(cur);
+    cur = c;
+    if (c && !c.classList.contains('feat-card')) dwell = setTimeout(() => { if (cur === c && !isOpen) playTrailer(c); }, DWELL);
+  };
+  function update(){
+    raf = 0;
+    if (!mq.matches) { light(null); return; }
+    if (isOpen) return;
+    if (document.documentElement.dataset.view === 'grid') { light(null); return; }
+    if (pinned && document.contains(pinned)) { light(pinned); return; }
+    const vh = innerHeight, vw = innerWidth;
+    const track = $$('.stage .track').find(t => { const r = t.getBoundingClientRect(); return r.bottom > vh * .3 && r.top < vh * .92; });
+    if (!track) { light(null); return; }
+    let best = null, bestV = 0;
+    $$('.card', track).forEach(c => {
+      const r = c.getBoundingClientRect(), v = Math.min(r.right, vw) - Math.max(r.left, 0);
+      if (v > bestV + 1) { best = c; bestV = v; }
+    });
+    /* hysteresis: the lit card only changes once another is clearly more in view, so the light does not flap near the middle */
+    if (best && cur && best !== cur && track.contains(cur)) { const r = cur.getBoundingClientRect(), v = Math.min(r.right, vw) - Math.max(r.left, 0); if (v >= bestV - 40) best = cur; }
+    light(best);
+  }
+  const req = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener('relight', () => { cur = null; setTimeout(req, 650); });
+  addEventListener('scroll', req, {capture:true, passive:true});
+  addEventListener('resize', req);
+  addEventListener('touchmove', () => { pinned = null; }, {passive:true});
+  addEventListener('wheel', () => { pinned = null; }, {passive:true});
+  $$('.stage .card').forEach(c => c.addEventListener('click', () => { if (mq.matches) { pinned = c; light(c); } }));
+  if (mq.addEventListener) mq.addEventListener('change', req);
+  setInterval(req, 500);                        // also after a sheet closes or the view changes
+  setTimeout(req, 300);
+})();
+applyUI(UI);
+
+
+/* ---------- "Featured" types itself: now and then it is erased and a funny title is typed for a few seconds, then "Featured" comes back ---------- */
+(function(){
+  const h = $('#h-featured'); if (!h) return;
+  if (reduce) { const c = $('.caret', h); if (c) c.remove(); return; }   // reduced motion: a plain, fixed "Featured" (no cursor)
+  const tw = $('.tw', h), caret = $('.caret', h), row = h.parentElement, mono = $('.mono', row);
+  const FIRST = "Is this thing on?";
+  const FUN = ["Who let him cook? :(", "Is it lunch yet?", "Wait, are you still there?", "Can you see my screen?",
+    "Have you tried turning it off and on again?", "Let's take this offline. Or not.", "Snooping around?"];
+  const HOLD_MAIN = 5000, HOLD_FUN = 4000, TYPE = 62, DEL = 26;
+  const meas = document.createElement('span'); meas.className = 'tw-m'; h.appendChild(meas);
+  const TAIL = / :\($/;                                     // a trailing ":(" is not part of the italic word: it stays upright
+  const html = (t, n, em) => {
+    const s = t.slice(0, n); if (!em) return esc(s);
+    const m = t.match(TAIL), mainLen = m ? t.length - m[0].length : t.length, main = t.slice(0, mainLen);
+    const i = main.lastIndexOf(' ') + 1, a = s.slice(0, Math.min(n, mainLen));   // the last word is set in the serif italic
+    let out = esc(a.slice(0, i)) + (a.length > i ? '<em>' + esc(a.slice(i)) + '</em>' : '');
+    if (n > mainLen) out += '<span class="emo">' + esc(s.slice(mainLen)) + '</span>';
+    return out;
+  };
+  let curT = 'Featured', curEm = false;
+  function fit(t, em){
+    curT = t; curEm = em;
+    if (!row.offsetWidth) return;
+    h.style.fontSize = '';
+    const b = parseFloat(getComputedStyle(h).fontSize);
+    h.style.height = (b * .9) + 'px';
+    meas.style.fontSize = b + 'px'; meas.innerHTML = html(t, t.length, em);
+    const cs = getComputedStyle(row);
+    const avail = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - mono.offsetWidth - 28;
+    const w = meas.getBoundingClientRect().width;
+    h.style.fontSize = (w > avail ? b * avail / w * .96 : b) + 'px';
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const awake = async () => { while (document.hidden) await sleep(500); };
+  const idle = on => caret.classList.toggle('idle', on);
+  async function typeTo(t, em){ fit(t, em); idle(false); for (let n = 1; n <= t.length; n++) { tw.innerHTML = html(t, n, em); await sleep(TYPE + Math.random() * 40); } idle(true); }
+  async function erase(t, em){ idle(false); for (let n = t.length - 1; n >= 0; n--) { tw.innerHTML = html(t, n, em); await sleep(DEL); } }
+  let first = true, queue = [], last = '';
+  const pick = () => {
+    if (first) { first = false; last = FIRST; return FIRST; }
+    if (!queue.length) { queue = FUN.slice().sort(() => Math.random() - .5); if (queue[queue.length - 1] === last) queue.reverse(); }
+    last = queue.pop(); return last;
+  };
+  fit('Featured', false);
+  addEventListener('resize', () => fit(curT, curEm));
+  if (document.fonts) { document.fonts.ready.then(() => fit(curT, curEm)); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => fit(curT, curEm)); }
+  (async () => {
+    await sleep(HOLD_MAIN);
+    for (;;) {
+      await awake(); const t = pick();
+      await erase('Featured', false); await typeTo(t, true); await sleep(HOLD_FUN);
+      await awake(); await erase(t, true); await typeTo('Featured', false); await sleep(HOLD_MAIN);
+    }
+  })();
+})();
+
+/* ---- Milan clock ---- */
+const clock = $('#clock');
+function tick(){
+  try {
+    const d = new Date();
+    const date = d.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'Europe/Rome'});
+    const time = d.toLocaleTimeString('en-GB', {hour:'numeric', minute:'2-digit', hour12:true, timeZone:'Europe/Rome'}).toUpperCase();
+    clock.textContent = `Milan ${date} ${time}`;
+  } catch(e) { clock.textContent = ''; }
+}
+tick(); setInterval(tick, 20000);
+
+</script>
+
+
+
+</body></html>
