@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>WGLN2026</title>
+<title>WGLN DEF - STREAM SHORT</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="William Galeone, Art Director based in Milan, Italy. Selected works and other cool stuff.">
 <script>try{document.documentElement.dataset.ui='glass'}catch(e){document.documentElement.dataset.ui='glass'}</script>
@@ -143,6 +143,12 @@ img{display:block; max-width:100%}
 /* ---------- Featured: one title in focus, a different one on every visit ---------- */
 .feat{display:flex; align-items:center; gap:clamp(1.5rem, 3.5vw, 3.5rem); padding:1rem var(--bleed) .4rem}
 .feat .card{flex:0 0 clamp(300px, 46vw, 680px); width:auto}
+/* locked (teaser) title: blurred cover and trailer, a label over the blur, no "Open" badge, no pointer */
+.card.locked{cursor:default}
+.card.locked .thumb img,.card.locked .thumb video{filter:blur(16px) saturate(1.15) brightness(.88); transform:scale(1.2)}
+.card.locked .open,.card.locked .nx-go{display:none}
+.lock-lbl{position:absolute; inset:0; z-index:2; display:grid; place-items:center; pointer-events:none; color:#fff; font:500 clamp(.95rem, 1.6vw, 1.25rem)/1 var(--f-mono); letter-spacing:.28em; text-transform:uppercase; text-indent:.28em; text-shadow:0 .1rem 1.4rem rgba(0,0,0,.55)}
+.gl{display:inline-block; white-space:nowrap}
 .feat .open{display:none}
 .feat-info{min-width:0; max-width:34rem}
 .nb{white-space:nowrap}
@@ -950,6 +956,7 @@ const PROJECTS = [
     behance:'https://www.behance.net/gallery/219986745/OREO-New-Oreo',
     credits:['Agency: Saatchi&Saatchi Italy','Executive Creative Director: Manuel Musilli','Creative Director: Leonardo Cotti',
       'Creative Team: Daniele Stecconi, William Galeone','Account: Maira Cavallo'] },
+  { id:'porsche-christmas', group:'selected-works', title:'Porsche Christmas | Porsche', tags:['TVC'], trailer:'assets/trailers/porsche-christmas.mp4', locked:true, lockTitle:'Porsche Christmas 2026' },
   { id:'giffgaff', group:'other-stuff', title:'Giffgaff Refurbox | Giffgaff', tags:['Experience','PR'], trailer:'assets/trailers/giffgaff.mp4',
     hero:'assets/gallery/refurbox-hero.jpg', gallery:['assets/gallery/giffgaff-03.mp4','assets/gallery/refurbox-02.jpg','assets/gallery/giffgaff-01.mp4','assets/gallery/refurbox-01.jpg','assets/gallery/giffgaff-02.mp4','assets/gallery/refurbox-03.jpg'], rows:[[0,1,2],[3,4,5]], ratios:[1.7778,1.7768,1.7778,1.7768,1.7778,1.7768],
     behance:'https://www.behance.net/gallery/194735503/giffgaff-refurbox-D-AD-New-Blood-2024',
@@ -1078,13 +1085,19 @@ const featuredHTML = () => {
 };
 /* phones keep only the trailer in view loaded: iOS runs out of video decoders when a whole row preloads */
 const TOUCH = matchMedia('(hover: none)').matches;
+/* ---------- Locked title (teaser): the cover and trailer are blurred, the title is a censored string of random characters that now and then flips to the real title.
+   To lock a project add  locked:true, lockTitle:'...'  to its entry in PROJECTS; to unlock it, delete those two keys. The text shown over the blur is LOCK_LABEL. ---------- */
+const LOCK_LABEL = 'TBA 2027';
+const GL_CH = '!#*?&%$€@§+=<>/\\|~^';
+const glScr = n => { let s = ''; for (let k = 0; k < n; k++) s += GL_CH[Math.floor(Math.random() * GL_CH.length)]; return s; };
+const glHTML = p => `<span class="gl" aria-hidden="true" data-gl="${esc(p.lockTitle || flat(split(p.title)[0]))}">${glScr((p.lockTitle || flat(split(p.title)[0])).length)}</span>`;
 const cardHTML = (p, i, clone, lazy) => {
   if (TOUCH) { clone = clone; lazy = true; }
   const [brand, sub] = split(p.title);
-  return `<li class="card-in${clone ? ' clone' : ''}" style="--i:${i}"${clone ? ' aria-hidden="true"' : ''}><button class="card" type="button" data-id="${p.id}" aria-label="Open ${esc(flat(p.title))}"${clone ? ' tabindex="-1"' : ''}>
-    <span class="thumb"><span class="scr"><img src="${coverSrc(p.id)}" alt="" draggable="false">${p.trailer && !TOUCH ? `<video data-src="${esc(trailerSrc(p))}"${clone || lazy ? '' : ` src="${esc(trailerSrc(p))}"`} muted loop playsinline preload="${clone || lazy ? 'none' : 'auto'}" tabindex="-1" aria-hidden="true"></video>` : ''}<span class="open glass"><span class="o-t">Open</span> ${I.out}</span></span></span>
-    <span class="meta"><span class="t">${br(brand)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ''}${p.tags.length ? `<span class="k mono">${esc(p.tags.join(' · '))}</span>` : ''}</span>
-    <span class="nx-p" aria-hidden="true"><span class="nx-go">${I.out}</span><span class="nx-tx"><span class="nx-t">${br(brand)}</span>${sub ? `<span class="nx-s">${esc(sub)}</span>` : ''}${p.tags.length ? `<span class="nx-k mono">${esc(p.tags.join(' · '))}</span>` : ''}</span></span>
+  return `<li class="card-in${clone ? ' clone' : ''}" style="--i:${i}"${clone ? ' aria-hidden="true"' : ''}><button class="card${p.locked ? ' locked' : ''}" type="button" data-id="${p.id}" aria-label="${p.locked ? esc(flat(split(p.title)[0])) + ', coming soon' : 'Open ' + esc(flat(p.title))}"${clone ? ' tabindex="-1"' : ''}>
+    <span class="thumb"><span class="scr"><img src="${coverSrc(p.id)}" alt="" draggable="false">${p.trailer && !TOUCH ? `<video data-src="${esc(trailerSrc(p))}"${clone || lazy ? '' : ` src="${esc(trailerSrc(p))}"`} muted loop playsinline preload="${clone || lazy ? 'none' : 'auto'}" tabindex="-1" aria-hidden="true"></video>` : ''}${p.locked ? `<span class="lock-lbl" aria-hidden="true">${esc(LOCK_LABEL)}</span>` : ''}<span class="open glass"><span class="o-t">Open</span> ${I.out}</span></span></span>
+    <span class="meta"><span class="t">${p.locked ? glHTML(p) : br(brand)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ''}${p.tags.length ? `<span class="k mono">${esc(p.tags.join(' · '))}</span>` : ''}</span>
+    <span class="nx-p" aria-hidden="true"><span class="nx-go">${I.out}</span><span class="nx-tx"><span class="nx-t">${p.locked ? glHTML(p) : br(brand)}</span>${sub ? `<span class="nx-s">${esc(sub)}</span>` : ''}${p.tags.length ? `<span class="nx-k mono">${esc(p.tags.join(' · '))}</span>` : ''}</span></span>
   </button></li>`;
 };
 
@@ -1104,7 +1117,7 @@ const BYW = {
   
 };
 const THEMED = [
-  { id:'speed', h:'Best enjoyed at <em>300 km/h</em>', ids:['ford-carica','ford-icons'] },
+  { id:'speed', h:'Best enjoyed at <em>300 km/h</em>', ids:['porsche-christmas','ford-carica','ford-icons'] },
   { id:'watts', h:'Ohm sweet <em>ohm</em>', ids:['vivi','enel','ford-carica'] },
   { id:'food', h:'Al <em>dente</em>', ids:['oreo','liffo'] }
 ];
@@ -1229,6 +1242,18 @@ const bindCard = c => {
 };
 $$('.card').forEach(bindCard);
 $('.feat-go').addEventListener('click', () => openProject(featured.id, $('.feat-card .thumb')));
+/* censored title of locked projects: random characters, now and then the real title for a moment */
+(function(){
+  if (reduce) return;
+  let until = 0, next = 0;
+  setInterval(() => {
+    const els = document.querySelectorAll('[data-gl]'); if (!els.length || document.hidden) return;
+    const now = performance.now();
+    if (now > next && now > until && Math.random() < .06) { until = now + 650 + Math.random() * 450; next = until + 1600; }
+    const real = now < until;
+    els.forEach(e => { e.textContent = real ? e.dataset.gl : glScr(e.dataset.gl.length); });
+  }, 70);
+})();
 /* NX: Netflix-style expanded hover. Switch: set NX_ON to false (or delete the line) to restore the previous hover. */
 let NX_ON = true;
 if (NX_ON && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1291,7 +1316,7 @@ function galleryHTML(p){
 }
 function projectHTML(p){
   const [brand, sub] = split(p.title);
-  const others = [...PROJECTS.filter(q => q.id !== p.id && q.group === p.group), ...PROJECTS.filter(q => q.id !== p.id && q.group !== p.group)].filter(q => q.group !== 'all-only');
+  const others = [...PROJECTS.filter(q => q.id !== p.id && q.group === p.group), ...PROJECTS.filter(q => q.id !== p.id && q.group !== p.group)].filter(q => q.group !== 'all-only' && !q.locked);
   return `
   <div class="sheet-bar" data-title="${esc(flat(brand))}"><button class="close glass" type="button" aria-label="Close">${I.x}</button></div>
   <div class="hero">${p.heroVideo && !reduce ? `<video src="${esc(p.heroVideo)}" poster="${p.hero || IMG + p.id + '.jpg'}" muted loop playsinline autoplay preload="auto" aria-label="${esc(flat(p.title))}"></video>` : `<img src="${p.hero || IMG + p.id + '.jpg'}" alt="${esc(flat(p.title))}">`}
@@ -1427,7 +1452,7 @@ function popOv(){
   return false;
 }
 function openProject(id, origin){
-  const p = byId(id); if (!p) return;
+  const p = byId(id); if (!p || p.locked) return;   // a locked (teaser) title has no project page yet
   const was = isOpen;
   if (BYW[id]) { try { localStorage.setItem('wg-last', id); } catch(e) {} if (p.direct && p.behance) setTimeout(bywRender, 400); }
   if (p.direct && p.behance) { window.open(p.behance, '_blank', 'noopener'); return; }   // no project page: straight to Behance
@@ -1511,7 +1536,7 @@ addEventListener('keydown', e => {
   if (!root.classList.contains('who-on')) { who.remove(); return; }
   who.hidden = false;
   const guest = $('#who-guest'), add = $('#who-add'), joke = $('#who-joke');
-  const LINES = ['Yo. Chill.', 'Wait a sec.', 'I don’t think so.', 'You rlly tryin huh.', 'Nope.', 'Bold of you.', 'We’re full. Try again never.', 'One of you is plenty.', 'Not today.', 'Bro. Really?', 'Seat’s taken.'];
+  const LINES = ['Yo. Chill.', 'I don’t think so.', 'You rlly tryin huh.', 'Nope.', 'Bold of you.', 'We’re full. Try again never.', 'One of you is plenty.', 'Not today.', 'Bro. Really?', 'Seat’s taken.'];
   let bag = [], taps = 0, line = '';
   setTimeout(() => guest.focus({preventScroll:true}), 400);
   guest.addEventListener('click', () => {
